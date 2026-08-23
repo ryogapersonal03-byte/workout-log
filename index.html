@@ -308,43 +308,34 @@ h2{
  border-color:#fff;
 }
 
-.exercise-select{
+/* 種目選択 */
+.exercise-item{
+ display:flex;
+ gap:5px;
+}
+
+.exercise-btn{
+ flex:1;
  background:#202020;
  color:#fff;
  padding:12px 8px;
  border-radius:10px;
  text-align:left;
  border:1px solid #303030;
- width:100%;
- font-weight:700;
 }
 
-.exercise-select.selected{
+.exercise-btn.selected{
  background:#fff;
  color:#000;
  border-color:#fff;
 }
 
-.exercise-item{
- display:flex;
- gap:5px;
-}
-
-.exercise-item .exercise-select{
- flex:1;
- min-width:0;
-}
-
-.exercise-edit{
+.exercise-edit-btn{
  width:42px;
  background:#292929;
  color:#aaa;
  border-radius:10px;
- font-size:14px;
-}
-
-.exercise-edit:hover{
- color:#fff;
+ font-size:15px;
 }
 
 .small{
@@ -421,18 +412,61 @@ h2{
  text-align:center;
 }
 
-.restore-item{
+/* =========================
+   MODAL
+========================= */
+
+.modal-overlay{
+ position:fixed;
+ inset:0;
+ z-index:100;
+ background:#000a;
  display:flex;
- justify-content:space-between;
  align-items:center;
- gap:10px;
- padding:10px 0;
- border-bottom:1px solid #292929;
- font-size:13px;
+ justify-content:center;
+ padding:20px;
+ backdrop-filter:blur(5px);
 }
 
-.restore-item:last-child{
- border-bottom:0;
+.modal{
+ width:100%;
+ max-width:380px;
+ background:#1a1a1a;
+ border:1px solid #383838;
+ border-radius:20px;
+ padding:20px;
+ box-shadow:0 20px 60px #000;
+}
+
+.modal-title{
+ font-size:17px;
+ font-weight:900;
+ margin-bottom:8px;
+}
+
+.modal-text{
+ color:#aaa;
+ font-size:13px;
+ line-height:1.6;
+ margin-bottom:18px;
+}
+
+.modal-actions{
+ display:flex;
+ gap:8px;
+}
+
+.modal-actions button{
+ flex:1;
+}
+
+.edit-modal-input{
+ margin:12px 0;
+}
+
+.edit-delete{
+ margin-top:12px;
+ width:100%;
 }
 </style>
 </head>
@@ -537,18 +571,6 @@ h2{
 
 <div class="card">
 
-<h2>削除した種目</h2>
-
-<div class="sub" style="margin-bottom:10px">
-削除した既存種目・追加種目を復活できます
-</div>
-
-<div id="deletedExerciseList"></div>
-
-</div>
-
-<div class="card">
-
 <h2>データ管理</h2>
 
 <button class="btn full" onclick="backup()">バックアップ</button>
@@ -567,7 +589,7 @@ h2{
 <button
  class="btn red full"
  style="margin-top:12px"
- onclick="clearAll()">
+ onclick="askClearAll()">
  全データ削除
 </button>
 
@@ -592,6 +614,48 @@ h2{
 
 </div>
 
+<!-- 削除確認モーダル -->
+<div id="confirmModal" class="modal-overlay hidden">
+ <div class="modal">
+  <div class="modal-title" id="confirmTitle">削除しますか？</div>
+  <div class="modal-text" id="confirmText"></div>
+
+  <div class="modal-actions">
+   <button class="btn dark" onclick="closeConfirm()">いいえ</button>
+   <button class="btn red" onclick="executeConfirm()">はい</button>
+  </div>
+ </div>
+</div>
+
+<!-- 種目編集モーダル -->
+<div id="editModal" class="modal-overlay hidden">
+ <div class="modal">
+  <div class="modal-title">種目を編集</div>
+
+  <input
+   id="editExerciseInput"
+   class="edit-modal-input"
+   type="text"
+   placeholder="種目名"
+  >
+
+  <button class="btn full" onclick="saveExerciseEdit()">
+   保存
+  </button>
+
+  <button class="btn red edit-delete" onclick="askDeleteEditingExercise()">
+   この種目を削除
+  </button>
+
+  <button
+   class="btn dark full"
+   style="margin-top:8px"
+   onclick="closeEditModal()">
+   閉じる
+  </button>
+ </div>
+</div>
+
 <script>
 
 /* =========================
@@ -613,14 +677,14 @@ if(!db){
   history:[],
   draft:[],
   customExercises:{},
-  hiddenExercises:{}
+  deletedExercises:{}
  };
 }
 
 if(!Array.isArray(db.history))db.history=[];
 if(!Array.isArray(db.draft))db.draft=[];
 if(!db.customExercises)db.customExercises={};
-if(!db.hiddenExercises)db.hiddenExercises={};
+if(!db.deletedExercises)db.deletedExercises={};
 
 let draft=db.draft;
 
@@ -754,27 +818,20 @@ parts.forEach(part=>{
  if(!Array.isArray(db.customExercises[part])){
   db.customExercises[part]=[];
  }
-
- if(!Array.isArray(db.hiddenExercises[part])){
-  db.hiddenExercises[part]=[];
+ if(!Array.isArray(db.deletedExercises[part])){
+  db.deletedExercises[part]=[];
  }
 });
 
 function getExerciseList(part){
 
- const all=[
+ const deleted=db.deletedExercises[part]||[];
+
+ return [
   ...(exercises[part]||[]),
   ...(db.customExercises[part]||[])
- ];
+ ].filter(name=>!deleted.includes(name));
 
- return all.filter(
-  name=>!(db.hiddenExercises[part]||[]).includes(name)
- );
-
-}
-
-function isCustomExercise(part,name){
- return (db.customExercises[part]||[]).includes(name);
 }
 
 
@@ -794,6 +851,190 @@ let normalCount=3;
 
 
 /* =========================
+   CONFIRM MODAL
+========================= */
+
+let confirmAction=null;
+
+function showConfirm(title,text,onYes){
+
+ document.getElementById("confirmTitle").textContent=title;
+ document.getElementById("confirmText").textContent=text||"";
+ confirmAction=onYes;
+
+ document
+ .getElementById("confirmModal")
+ .classList.remove("hidden");
+
+}
+
+function closeConfirm(){
+
+ document
+ .getElementById("confirmModal")
+ .classList.add("hidden");
+
+ confirmAction=null;
+
+}
+
+function executeConfirm(){
+
+ const action=confirmAction;
+
+ closeConfirm();
+
+ if(typeof action==="function"){
+  action();
+ }
+
+}
+
+
+/* =========================
+   EXERCISE EDIT
+========================= */
+
+let editingExercise=null;
+
+function openExerciseEdit(part,name){
+
+ editingExercise={part,name};
+
+ document.getElementById("editExerciseInput").value=name;
+
+ document
+ .getElementById("editModal")
+ .classList.remove("hidden");
+
+ setTimeout(()=>{
+  document.getElementById("editExerciseInput").focus();
+ },100);
+
+}
+
+function closeEditModal(){
+
+ document
+ .getElementById("editModal")
+ .classList.add("hidden");
+
+ editingExercise=null;
+
+}
+
+function saveExerciseEdit(){
+
+ if(!editingExercise)return;
+
+ const newName=
+ document.getElementById("editExerciseInput")
+ .value.trim();
+
+ if(!newName){
+  alert("種目名を入力してください");
+  return;
+ }
+
+ const {part,name:oldName}=editingExercise;
+
+ if(newName===oldName){
+  closeEditModal();
+  return;
+ }
+
+ if(getExerciseList(part).includes(newName)){
+  alert("この種目名はすでに登録されています");
+  return;
+ }
+
+ const customList=db.customExercises[part]||[];
+ const customIndex=customList.indexOf(oldName);
+
+ /*
+  自分で追加した種目の場合は
+  そのまま名前を変更
+ */
+ if(customIndex!==-1){
+
+  customList[customIndex]=newName;
+
+ }else{
+
+  /*
+   既存種目の場合は、
+   元の種目を非表示にして
+   新しい名前をカスタム種目として登録
+  */
+  if(!db.deletedExercises[part].includes(oldName)){
+   db.deletedExercises[part].push(oldName);
+  }
+
+  db.customExercises[part].push(newName);
+
+ }
+
+ /*
+  現在選択中の種目名も変更
+ */
+ selectedExercises=
+ selectedExercises.map(x=>
+  x===oldName?newName:x
+ );
+
+ save();
+ closeEditModal();
+ renderExercises();
+
+}
+
+function askDeleteEditingExercise(){
+
+ if(!editingExercise)return;
+
+ const {part,name}=editingExercise;
+
+ showConfirm(
+  "種目を削除しますか？",
+  `「${name}」を種目一覧から削除します。`,
+  ()=>{
+
+   deleteExerciseFromMaster(part,name);
+
+   closeEditModal();
+
+  }
+ );
+
+}
+
+function deleteExerciseFromMaster(part,name){
+
+ const customList=db.customExercises[part]||[];
+ const customIndex=customList.indexOf(name);
+
+ if(customIndex!==-1){
+
+  customList.splice(customIndex,1);
+
+ }else{
+
+  if(!db.deletedExercises[part].includes(name)){
+   db.deletedExercises[part].push(name);
+  }
+
+ }
+
+ selectedExercises=
+ selectedExercises.filter(x=>x!==name);
+
+ save();
+ renderExercises();
+
+}
+
+
+/* =========================
    CUSTOM EXERCISE
 ========================= */
 
@@ -807,12 +1048,7 @@ function addCustomExercise(){
   return;
  }
 
- const all=[
-  ...(exercises[selectedPart]||[]),
-  ...(db.customExercises[selectedPart]||[])
- ];
-
- if(all.includes(name)){
+ if(getExerciseList(selectedPart).includes(name)){
   alert("この種目はすでに登録されています");
   return;
  }
@@ -823,184 +1059,6 @@ function addCustomExercise(){
 
  save();
  renderExercises();
-
-}
-
-
-/* =========================
-   EXERCISE EDIT / DELETE
-========================= */
-
-function manageExercise(part,name){
-
- const custom=isCustomExercise(part,name);
-
- const action=prompt(
-  custom
-  ?"「編集」または「削除」と入力してください"
-  :"この既存種目を削除しますか？\n削除すると種目一覧から非表示になります。\n\n「削除」と入力してください"
- );
-
- if(!action)return;
-
- if(custom&&action==="編集"){
-  editCustomExercise(part,name);
-  return;
- }
-
- if(action==="削除"){
-  deleteRegisteredExercise(part,name);
-  return;
- }
-
- alert("「編集」または「削除」を入力してください");
-
-}
-
-function editCustomExercise(part,oldName){
-
- const newName=prompt(
-  "新しい種目名を入力してください",
-  oldName
- );
-
- if(newName===null)return;
-
- const name=newName.trim();
-
- if(!name){
-  alert("種目名を入力してください");
-  return;
- }
-
- if(name===oldName)return;
-
- const all=[
-  ...(exercises[part]||[]),
-  ...(db.customExercises[part]||[])
- ];
-
- if(all.includes(name)){
-  alert("この種目名はすでに登録されています");
-  return;
- }
-
- const index=db.customExercises[part].indexOf(oldName);
-
- if(index===-1)return;
-
- db.customExercises[part][index]=name;
-
- /* 現在選択中の種目も更新 */
- selectedExercises=selectedExercises.map(
-  x=>x===oldName?name:x
- );
-
- save();
- renderExercises();
-
- alert("種目名を変更しました！");
-
-}
-
-function deleteRegisteredExercise(part,name){
-
- if(!confirm(
-  `「${name}」を種目一覧から削除しますか？\n\n過去のトレーニング履歴には影響しません。`
- ))return;
-
- if(isCustomExercise(part,name)){
-
-  db.customExercises[part]=
-  db.customExercises[part].filter(
-   x=>x!==name
-  );
-
- }else{
-
-  if(!db.hiddenExercises[part]){
-   db.hiddenExercises[part]=[];
-  }
-
-  if(!db.hiddenExercises[part].includes(name)){
-   db.hiddenExercises[part].push(name);
-  }
-
- }
-
- selectedExercises=
- selectedExercises.filter(x=>x!==name);
-
- save();
- renderExercises();
- renderDeletedExercises();
-
-}
-
-function restoreExercise(part,name){
-
- if(!db.hiddenExercises[part])return;
-
- db.hiddenExercises[part]=
- db.hiddenExercises[part].filter(
-  x=>x!==name
- );
-
- save();
- renderExercises();
- renderDeletedExercises();
-
-}
-
-function renderDeletedExercises(){
-
- const root=document.getElementById(
-  "deletedExerciseList"
- );
-
- const items=[];
-
- parts.forEach(part=>{
-
-  (db.hiddenExercises[part]||[])
-  .forEach(name=>{
-   items.push({part,name});
-  });
-
- });
-
- if(!items.length){
-
-  root.innerHTML=`
-  <div class="empty">
-   削除した既存種目はありません
-  </div>`;
-
-  return;
-
- }
-
- root.innerHTML=items.map(item=>`
-
- <div class="restore-item">
-
-  <div>
-   <b>${esc(item.name)}</b>
-   <div class="small">${esc(item.part)}</div>
-  </div>
-
-  <button
-  class="btn dark"
-  onclick="restoreExercise(
-   '${esc(item.part)}',
-   '${esc(item.name)}'
-  )">
-  復活
-  </button>
-
- </div>
-
- `).join("");
 
 }
 
@@ -1086,37 +1144,22 @@ function renderExercises(){
 
  const list=getExerciseList(selectedPart);
 
- if(!list.length){
-
-  document.getElementById("exerciseGrid").innerHTML=`
-  <div class="small">
-   表示できる種目がありません。下から追加してください。
-  </div>`;
-
-  updateSelectedInfo();
-  return;
-
- }
-
  document.getElementById("exerciseGrid").innerHTML=
  list.map(name=>`
  <div class="exercise-item">
-
   <button
-  class="exercise-select ${
+  class="exercise-btn ${
    selectedExercises.includes(name)?"selected":""
   }"
-  onclick="selectExercise('${esc(name)}')">
+  onclick="selectExercise(${JSON.stringify(name)})">
   ${esc(name)}
   </button>
 
   <button
-  class="exercise-edit"
-  onclick="manageExercise('${esc(selectedPart)}','${esc(name)}')"
-  aria-label="${esc(name)}を編集または削除">
-  ⋯
+  class="exercise-edit-btn"
+  onclick="openExerciseEdit(${JSON.stringify(selectedPart)},${JSON.stringify(name)})">
+  ✏️
   </button>
-
  </div>
  `).join("");
 
@@ -1368,26 +1411,34 @@ function deleteExercise(id){
 
  const target=draft.find(e=>e.id===id);
 
- if(target?.groupId){
+ if(!target)return;
 
-  if(confirm(
-   "このセット法に含まれる種目をすべて削除しますか？"
-  )){
+ const text=target.groupId
+ ? "このセット法に含まれる種目をすべて削除しますか？"
+ : `「${target.name}」を削除しますか？`;
 
-   draft=draft.filter(
-    e=>e.groupId!==target.groupId
-   );
+ showConfirm(
+  "削除しますか？",
+  text,
+  ()=>{
+
+   if(target.groupId){
+
+    draft=draft.filter(
+     e=>e.groupId!==target.groupId
+    );
+
+   }else{
+
+    draft=draft.filter(e=>e.id!==id);
+
+   }
+
+   save();
+   render();
 
   }
-
- }else{
-
-  draft=draft.filter(e=>e.id!==id);
-
- }
-
- save();
- render();
+ );
 
 }
 
@@ -1429,10 +1480,18 @@ function deleteSet(eid,sid){
   return;
  }
 
- e.sets=e.sets.filter(s=>s.id!==sid);
+ showConfirm(
+  "セットを削除しますか？",
+  "このセットの記録が削除されます。",
+  ()=>{
 
- save();
- render();
+   e.sets=e.sets.filter(s=>s.id!==sid);
+
+   save();
+   render();
+
+  }
+ );
 
 }
 
@@ -1475,10 +1534,18 @@ function deleteDropStage(eid,sid,did){
   return;
  }
 
- set.drops=set.drops.filter(d=>d.id!==did);
+ showConfirm(
+  "ドロップを削除しますか？",
+  "このドロップの記録が削除されます。",
+  ()=>{
 
- save();
- render();
+   set.drops=set.drops.filter(d=>d.id!==did);
+
+   save();
+   render();
+
+  }
+ );
 
 }
 
@@ -1533,12 +1600,20 @@ function deleteRestPauseRep(eid,sid,rid){
  const set=e.sets.find(s=>s.id===sid);
  if(!set)return;
 
- set.restPauseReps=
- (set.restPauseReps||[])
- .filter(r=>r.id!==rid);
+ showConfirm(
+  "追加回数を削除しますか？",
+  "この追加回数の記録が削除されます。",
+  ()=>{
 
- save();
- render();
+   set.restPauseReps=
+   (set.restPauseReps||[])
+   .filter(r=>r.id!==rid);
+
+   save();
+   render();
+
+  }
+ );
 
 }
 
@@ -1691,7 +1766,6 @@ function render(){
   lastGroup=e.groupId||null;
 
   html+=`
-
   <div class="row between">
 
    <div class="title">
@@ -1829,8 +1903,7 @@ function render(){
       ×
       </button>
 
-     </div>
-     `;
+     </div>`;
 
     });
 
@@ -1841,8 +1914,7 @@ function render(){
      onclick="addDropStage('${e.id}','${s.id}')">
      ＋ ドロップを追加
      </button>
-    </div>
-    `;
+    </div>`;
 
    }
 
@@ -1867,18 +1939,15 @@ function render(){
     チーティング
     </button>
 
-   </div>
-   `;
+   </div>`;
 
    if(s.restPause){
 
     html+=`
     <div class="rest-container">
-
      <div class="rest-title">
       レストポーズ追加回数
-     </div>
-    `;
+     </div>`;
 
     s.restPauseReps.forEach((r,j)=>{
 
@@ -1899,8 +1968,7 @@ function render(){
       ×
       </button>
 
-     </div>
-     `;
+     </div>`;
 
     });
 
@@ -1911,8 +1979,7 @@ function render(){
      onclick="addRestPauseRep('${e.id}','${s.id}')">
      ＋ 追加回数を記録
      </button>
-    </div>
-    `;
+    </div>`;
 
     html+=`
     <div class="row" style="margin-top:8px">
@@ -1929,8 +1996,7 @@ function render(){
      タイマー
      </button>
 
-    </div>
-    `;
+    </div>`;
 
    }
 
@@ -1941,8 +2007,7 @@ function render(){
    value="${esc(s.note)}"
    oninput="updateSet('${e.id}','${s.id}','note',this.value)">
 
-   </div>
-   `;
+   </div>`;
 
   });
 
@@ -1954,8 +2019,7 @@ function render(){
    ＋ セット
    </button>
   </div>
-  </div>
-  `;
+  </div>`;
 
   root.insertAdjacentHTML("beforeend",html);
 
@@ -2244,10 +2308,6 @@ function showPage(name,button){
   renderHistory();
  }
 
- if(name==="settings"){
-  renderDeletedExercises();
- }
-
 }
 
 
@@ -2385,26 +2445,18 @@ function restore(event){
     db.customExercises={};
    }
 
-   if(!db.hiddenExercises){
-    db.hiddenExercises={};
+   if(!db.deletedExercises){
+    db.deletedExercises={};
    }
 
    parts.forEach(part=>{
 
-    if(
-     !Array.isArray(
-      db.customExercises[part]
-     )
-    ){
+    if(!Array.isArray(db.customExercises[part])){
      db.customExercises[part]=[];
     }
 
-    if(
-     !Array.isArray(
-      db.hiddenExercises[part]
-     )
-    ){
-     db.hiddenExercises[part]=[];
+    if(!Array.isArray(db.deletedExercises[part])){
+     db.deletedExercises[part]=[];
     }
 
    });
@@ -2417,7 +2469,6 @@ function restore(event){
    renderExercises();
    render();
    renderHistory();
-   renderDeletedExercises();
 
    alert("バックアップを復元しました！");
 
@@ -2440,22 +2491,28 @@ function restore(event){
    CLEAR
 ========================= */
 
-function clearAll(){
+function askClearAll(){
 
- if(!confirm(
-  "すべてのトレーニングデータを削除しますか？"
- ))return;
+ showConfirm(
+  "全データを削除しますか？",
+  "トレーニング履歴・現在の記録・追加した種目がすべて削除されます。",
+  clearAll
+ );
+
+}
+
+function clearAll(){
 
  db={
   history:[],
   draft:[],
   customExercises:{},
-  hiddenExercises:{}
+  deletedExercises:{}
  };
 
  parts.forEach(part=>{
   db.customExercises[part]=[];
-  db.hiddenExercises[part]=[];
+  db.deletedExercises[part]=[];
  });
 
  draft=[];
@@ -2466,7 +2523,6 @@ function clearAll(){
  renderExercises();
  render();
  renderHistory();
- renderDeletedExercises();
 
 }
 
@@ -2480,7 +2536,6 @@ renderExercises();
 setNormalCount(3);
 render();
 renderHistory();
-renderDeletedExercises();
 
 </script>
 
