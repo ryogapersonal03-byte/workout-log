@@ -101,6 +101,11 @@ main{padding:14px}
 
 .btn.full{width:100%}
 
+.btn.small-btn{
+ padding:8px 10px;
+ font-size:11px;
+}
+
 input,select,textarea{
  width:100%;
  border:1px solid #303030;
@@ -321,6 +326,33 @@ h2{
  background:#fff;
  color:#000;
  border-color:#fff;
+}
+
+.exercise-custom{
+ position:relative;
+ padding-right:72px;
+}
+
+.exercise-manage{
+ position:absolute;
+ right:7px;
+ top:50%;
+ transform:translateY(-50%);
+ display:flex;
+ gap:4px;
+}
+
+.manage-btn{
+ background:#303030;
+ color:#bbb;
+ border-radius:6px;
+ padding:5px 6px;
+ font-size:10px;
+}
+
+.manage-btn.delete{
+ background:#321616;
+ color:#ff7777;
 }
 
 .small{
@@ -761,6 +793,92 @@ function addCustomExercise(){
 }
 
 
+/* カスタム種目を編集 */
+
+function editCustomExercise(part,oldName){
+
+ const newName=prompt(
+  "種目名を編集してください",
+  oldName
+ );
+
+ if(newName===null)return;
+
+ const name=newName.trim();
+
+ if(!name){
+  alert("種目名を入力してください");
+  return;
+ }
+
+ if(name===oldName)return;
+
+ if(getExerciseList(part).includes(name)){
+  alert("この種目はすでに登録されています");
+  return;
+ }
+
+ const index=db.customExercises[part].indexOf(oldName);
+
+ if(index===-1)return;
+
+ db.customExercises[part][index]=name;
+
+
+ /* 現在の下書きにある同名種目も更新 */
+
+ draft.forEach(e=>{
+  if(e.part===part&&e.name===oldName){
+   e.name=name;
+  }
+ });
+
+
+ /* 選択中の種目も更新 */
+
+ selectedExercises=
+ selectedExercises.map(x=>
+  x===oldName?name:x
+ );
+
+
+ save();
+ renderExercises();
+ render();
+
+}
+
+
+/* カスタム種目を削除 */
+
+function deleteCustomExercise(part,name){
+
+ if(!confirm(
+  `「${name}」を種目一覧から削除しますか？\n\n過去のトレーニング履歴は削除されません。`
+ )){
+  return;
+ }
+
+ db.customExercises[part]=
+ db.customExercises[part].filter(
+  x=>x!==name
+ );
+
+
+ /* 選択中から解除 */
+
+ selectedExercises=
+ selectedExercises.filter(
+  x=>x!==name
+ );
+
+
+ save();
+ renderExercises();
+
+}
+
+
 /* =========================
    METHOD
 ========================= */
@@ -841,17 +959,55 @@ function selectPart(part){
 function renderExercises(){
 
  const list=getExerciseList(selectedPart);
+ const customList=db.customExercises[selectedPart]||[];
 
  document.getElementById("exerciseGrid").innerHTML=
- list.map(name=>`
- <button
- class="exercise-btn ${
-  selectedExercises.includes(name)?"selected":""
- }"
- onclick="selectExercise('${esc(name)}')">
- ${esc(name)}
- </button>
- `).join("");
+ list.map(name=>{
+
+  const isCustom=customList.includes(name);
+
+  return`
+  <button
+  class="exercise-btn ${
+   selectedExercises.includes(name)?"selected":""
+  } ${
+   isCustom?"exercise-custom":""
+  }"
+  onclick="selectExercise('${esc(name)}')">
+
+   ${esc(name)}
+
+   ${isCustom?`
+   <span class="exercise-manage">
+
+    <span
+    class="manage-btn"
+    onclick="
+    event.stopPropagation();
+    editCustomExercise(
+     '${esc(selectedPart)}',
+     '${esc(name)}'
+    )">
+    編集
+    </span>
+
+    <span
+    class="manage-btn delete"
+    onclick="
+    event.stopPropagation();
+    deleteCustomExercise(
+     '${esc(selectedPart)}',
+     '${esc(name)}'
+    )">
+    ×
+    </span>
+
+   </span>
+   `:""}
+
+  </button>`;
+
+ }).join("");
 
  updateSelectedInfo();
 
@@ -1451,8 +1607,6 @@ function render(){
   `;
 
 
-  /* PREVIOUS */
-
   if(prev){
 
    let prevText="";
@@ -1503,11 +1657,8 @@ function render(){
   }
 
 
-  /* SET */
-
   e.sets.forEach((s,i)=>{
 
-   /* 古いデータとの互換性 */
    if(!Array.isArray(s.restPauseReps)){
     s.restPauseReps=[];
    }
@@ -1543,8 +1694,6 @@ function render(){
     </div>
    `;
 
-
-   /* DROP STAGES */
 
    if(e.type==="drop"){
 
@@ -1599,8 +1748,6 @@ function render(){
    }
 
 
-   /* OPTIONS */
-
    html+=`
    <div class="options">
 
@@ -1625,8 +1772,6 @@ function render(){
    </div>
    `;
 
-
-   /* REST PAUSE */
 
    if(s.restPause){
 
@@ -1690,8 +1835,6 @@ function render(){
    }
 
 
-   /* REST TIMER */
-
    if(s.restPause){
 
     html+=`
@@ -1720,8 +1863,6 @@ function render(){
 
    }
 
-
-   /* NOTE */
 
    html+=`
    <input
