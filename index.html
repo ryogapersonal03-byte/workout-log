@@ -1,45 +1,23 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width,initial-scale=1,viewport-fit=cover">
-
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-
 <title>WORKOUT LOG</title>
 
 <style>
-
-*{
- box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
 body{
  margin:0;
  background:#090909;
  color:#fff;
- font-family:
- -apple-system,
- BlinkMacSystemFont,
- "Helvetica Neue",
- "Noto Sans JP",
- sans-serif;
+ font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Noto Sans JP",sans-serif;
 }
 
-button,
-input,
-select,
-textarea{
- font:inherit;
-}
-
-button{
- cursor:pointer;
- border:0;
-}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
 
 .app{
  max-width:680px;
@@ -69,9 +47,7 @@ header{
  margin-top:3px;
 }
 
-main{
- padding:14px;
-}
+main{padding:14px}
 
 .card{
  background:#151515;
@@ -87,9 +63,7 @@ main{
  align-items:center;
 }
 
-.between{
- justify-content:space-between;
-}
+.between{justify-content:space-between}
 
 .title{
  font-weight:900;
@@ -125,13 +99,9 @@ main{
  color:#7cff98;
 }
 
-.btn.full{
- width:100%;
-}
+.btn.full{width:100%}
 
-input,
-select,
-textarea{
+input,select,textarea{
  width:100%;
  border:1px solid #303030;
  background:#0e0e0e;
@@ -141,17 +111,7 @@ textarea{
  outline:none;
 }
 
-input:focus,
-select:focus{
- border-color:#777;
-}
-
-label{
- display:block;
- font-size:11px;
- color:#888;
- margin:10px 0 5px;
-}
+input:focus,select:focus{border-color:#777}
 
 .badge{
  display:inline-block;
@@ -211,7 +171,7 @@ label{
  margin-top:8px;
  font-size:11px;
  color:#aaa;
- line-height:1.6;
+ line-height:1.7;
 }
 
 .exercise-actions{
@@ -220,9 +180,7 @@ label{
  margin-top:9px;
 }
 
-.exercise-actions button{
- flex:1;
-}
+.exercise-actions button{flex:1}
 
 .empty{
  text-align:center;
@@ -255,22 +213,16 @@ label{
  font-size:11px;
 }
 
-.bottom button.active{
- color:#fff;
-}
+.bottom button.active{color:#fff}
 
-.hidden{
- display:none!important;
-}
+.hidden{display:none!important}
 
 .history-item{
  padding:13px 0;
  border-bottom:1px solid #292929;
 }
 
-.history-item:last-child{
- border:0;
-}
+.history-item:last-child{border:0}
 
 .history-exercise{
  margin-top:9px;
@@ -282,7 +234,8 @@ label{
 .history-set{
  font-size:12px;
  color:#aaa;
- margin-top:4px;
+ margin-top:5px;
+ line-height:1.6;
 }
 
 .pr{
@@ -325,53 +278,34 @@ h2{
  color:#aaa;
 }
 
-.method-grid{
+.method-grid,
+.part-grid,
+.exercise-grid,
+.count-grid{
  display:grid;
  grid-template-columns:1fr 1fr;
  gap:8px;
 }
 
-.method-btn{
+.method-btn,
+.part-btn,
+.count-btn{
  background:#202020;
  color:#aaa;
- padding:14px 8px;
- border-radius:12px;
- text-align:center;
- font-weight:800;
- border:1px solid #303030;
-}
-
-.method-btn.active{
- background:#fff;
- color:#000;
- border-color:#fff;
-}
-
-.part-grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:7px;
-}
-
-.part-btn{
- background:#202020;
- color:#aaa;
- padding:12px 8px;
- border-radius:10px;
+ padding:13px 8px;
+ border-radius:11px;
  text-align:center;
  border:1px solid #303030;
 }
 
-.part-btn.active{
+.method-btn{font-weight:800}
+
+.method-btn.active,
+.part-btn.active,
+.count-btn.active{
  background:#fff;
  color:#000;
  border-color:#fff;
-}
-
-.exercise-grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:7px;
 }
 
 .exercise-btn{
@@ -381,35 +315,9 @@ h2{
  border-radius:10px;
  text-align:left;
  border:1px solid #303030;
- transition:0.15s;
 }
 
 .exercise-btn.selected{
- background:#fff;
- color:#000;
- border-color:#fff;
-}
-
-.exercise-btn:hover{
- border-color:#777;
-}
-
-.count-grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:8px;
-}
-
-.count-btn{
- background:#202020;
- color:#aaa;
- padding:13px;
- border-radius:11px;
- border:1px solid #303030;
- text-align:center;
-}
-
-.count-btn.active{
  background:#fff;
  color:#000;
  border-color:#fff;
@@ -425,9 +333,9 @@ h2{
  padding:9px 10px;
  background:#101010;
  border-radius:10px;
- color:#888;
+ color:#aaa;
  font-size:11px;
- line-height:1.5;
+ line-height:1.6;
 }
 
 .custom-add{
@@ -441,12 +349,10 @@ h2{
  gap:7px;
 }
 
-.custom-add-row input{
- flex:1;
-}
+.custom-add-row input{flex:1}
 
 .group-label{
- margin-top:8px;
+ margin-bottom:8px;
  padding:8px 10px;
  background:#1d1d1d;
  border-radius:9px;
@@ -454,6 +360,42 @@ h2{
  color:#aaa;
 }
 
+.drop-stage,
+.rest-rep-row{
+ display:grid;
+ grid-template-columns:32px 1fr 38px;
+ gap:6px;
+ align-items:center;
+ margin-top:7px;
+}
+
+.drop-stage{
+ grid-template-columns:32px 1fr 1fr 38px;
+}
+
+.drop-label{
+ color:#777;
+ font-size:10px;
+ text-align:center;
+}
+
+.drop-container,
+.rest-container{
+ margin-top:8px;
+ padding-top:7px;
+ border-top:1px solid #292929;
+}
+
+.drop-title,
+.rest-title{
+ font-size:11px;
+ color:#888;
+ margin-bottom:4px;
+}
+
+.rest-rep-row input{
+ text-align:center;
+}
 </style>
 </head>
 
@@ -462,450 +404,187 @@ h2{
 <div class="app">
 
 <header>
-
-<div class="logo">
-WORKOUT LOG
-</div>
-
-<div class="date" id="date"></div>
-
+ <div class="logo">WORKOUT LOG</div>
+ <div class="date" id="date"></div>
 </header>
-
 
 <main>
 
-
-<!-- ========================= -->
-<!-- WORKOUT -->
-<!-- ========================= -->
-
 <section id="workoutPage">
 
-
 <div class="card">
-
-<div class="row between">
-
-<div>
-
-<div class="title">
-TODAY'S WORKOUT
+ <div class="row between">
+  <div>
+   <div class="title">TODAY'S WORKOUT</div>
+   <div class="sub">セット法・部位・種目を選択して記録</div>
+  </div>
+  <button class="btn green" onclick="finishWorkout()">保存</button>
+ </div>
 </div>
-
-<div class="sub">
-セット法・部位・種目を選択して記録
-</div>
-
-</div>
-
-<button
-class="btn green"
-onclick="finishWorkout()">
-
-保存
-
-</button>
-
-</div>
-
-</div>
-
 
 <div id="exerciseList"></div>
 
-
-<!-- ========================= -->
-<!-- 種目追加 -->
-<!-- ========================= -->
-
 <div class="card">
 
-<h2>
-新しい種目を追加
-</h2>
+<h2>新しい種目を追加</h2>
 
-
-<div class="section-title">
-1. セット法
-</div>
-
+<div class="section-title">1. セット法</div>
 
 <div class="method-grid">
-
-
-<button
-class="method-btn active"
-id="method-normal"
-onclick="selectMethod('normal')">
-
-通常セット
-
-</button>
-
-
-<button
-class="method-btn"
-id="method-drop"
-onclick="selectMethod('drop')">
-
-ドロップセット
-
-</button>
-
-
-<button
-class="method-btn"
-id="method-superset"
-onclick="selectMethod('superset')">
-
-スーパーセット
-
-</button>
-
-
-<button
-class="method-btn"
-id="method-giant"
-onclick="selectMethod('giant')">
-
-ジャイアントセット
-
-</button>
-
-
+ <button class="method-btn active" id="method-normal" onclick="selectMethod('normal')">通常セット</button>
+ <button class="method-btn" id="method-drop" onclick="selectMethod('drop')">ドロップセット</button>
+ <button class="method-btn" id="method-superset" onclick="selectMethod('superset')">スーパーセット</button>
+ <button class="method-btn" id="method-giant" onclick="selectMethod('giant')">ジャイアントセット</button>
 </div>
 
-
-<div
-id="methodInfo"
-class="selection-info">
-
-通常セット・ドロップセットは1種目、
-スーパーセットは2種目以上、
-ジャイアントセットは2〜4種目を選択できます。
-
+<div id="methodInfo" class="selection-info">
+ 通常セットは1種目を選択してください。
 </div>
-
 
 <div style="margin-top:16px">
-
-<div class="section-title">
-2. 部位
+ <div class="section-title">2. 部位</div>
+ <div class="part-grid" id="partGrid"></div>
 </div>
-
-
-<div
-class="part-grid"
-id="partGrid">
-</div>
-
-</div>
-
 
 <div style="margin-top:16px">
+ <div class="section-title">3. 種目</div>
+ <div class="exercise-grid" id="exerciseGrid"></div>
 
-<div class="section-title">
-3. 種目
+ <div class="custom-add">
+  <div class="section-title">自分で種目を追加</div>
+  <div class="custom-add-row">
+   <input id="customExerciseInput" type="text" placeholder="種目名を入力">
+   <button class="btn" onclick="addCustomExercise()">追加</button>
+  </div>
+ </div>
 </div>
 
+<div id="selectedInfo" class="selection-info hidden"></div>
 
-<div
-class="exercise-grid"
-id="exerciseGrid">
+<div id="setCountArea" style="margin-top:16px">
+ <div class="section-title">セット数</div>
+ <div class="count-grid">
+  <button class="count-btn active" onclick="setNormalCount(3)" id="count3">3セット</button>
+  <button class="count-btn" onclick="setNormalCount(4)" id="count4">4セット</button>
+ </div>
 </div>
 
-
-<!-- 自分で種目追加 -->
-
-<div class="custom-add">
-
-<div class="section-title">
-自分で種目を追加
-</div>
-
-<div class="custom-add-row">
-
-<input
-id="customExerciseInput"
-type="text"
-placeholder="種目名を入力"
->
-
-<button
-class="btn"
-onclick="addCustomExercise()">
-
-追加
-
+<button class="btn full" style="margin-top:14px" onclick="addSelectedExercise()">
+ ＋ この内容で追加
 </button>
 
 </div>
-
-</div>
-
-
-</div>
-
-
-<div
-id="selectedInfo"
-class="selection-info hidden">
-</div>
-
-
-<div
-id="setCountArea"
-style="margin-top:16px">
-
-<div class="section-title">
-セット数
-</div>
-
-
-<div class="count-grid">
-
-<button
-class="count-btn"
-onclick="setNormalCount(3)"
-id="count3">
-
-3セット
-
-</button>
-
-
-<button
-class="count-btn"
-onclick="setNormalCount(4)"
-id="count4">
-
-4セット
-
-</button>
-
-</div>
-
-</div>
-
-
-<button
-class="btn full"
-style="margin-top:14px"
-onclick="addSelectedExercise()">
-
-＋ この内容で追加
-
-</button>
-
-
-</div>
-
 
 <div class="card">
-
-<button
-class="btn dark full"
-onclick="copyLastWorkout()">
-
-前回メニューをコピー
-
-</button>
-
+ <button class="btn dark full" onclick="copyLastWorkout()">前回メニューをコピー</button>
 </div>
-
 
 </section>
 
 
-<!-- ========================= -->
-<!-- HISTORY -->
-<!-- ========================= -->
-
-<section
-id="historyPage"
-class="hidden">
-
+<section id="historyPage" class="hidden">
 
 <div class="card">
-
-<h2>
-トレーニング履歴
-</h2>
-
-<div id="historyList"></div>
-
+ <h2>トレーニング履歴</h2>
+ <div id="historyList"></div>
 </div>
-
 
 <div class="card">
-
-<h2>
-種目別PR
-</h2>
-
-<div id="prList"></div>
-
+ <h2>種目別PR</h2>
+ <div id="prList"></div>
 </div>
-
 
 </section>
 
 
-<!-- ========================= -->
-<!-- SETTINGS -->
-<!-- ========================= -->
-
-<section
-id="settingsPage"
-class="hidden">
-
+<section id="settingsPage" class="hidden">
 
 <div class="card">
 
-<h2>
-データ管理
-</h2>
+<h2>データ管理</h2>
 
+<button class="btn full" onclick="backup()">バックアップ</button>
 
-<button
-class="btn full"
-onclick="backup()">
-
-バックアップ
-
-</button>
-
-
-<label>
+<div style="margin-top:12px;color:#888;font-size:11px">
 バックアップを復元
-</label>
-
+</div>
 
 <input
-type="file"
-accept=".json"
-onchange="restore(event)"
+ style="margin-top:6px"
+ type="file"
+ accept=".json"
+ onchange="restore(event)"
 >
 
-
 <button
-class="btn red full"
-style="margin-top:12px"
-onclick="clearAll()">
-
-全データ削除
-
+ class="btn red full"
+ style="margin-top:12px"
+ onclick="clearAll()">
+ 全データ削除
 </button>
-
 
 </div>
 
 </section>
-
 
 </main>
 
 
-<!-- ========================= -->
-<!-- TIMER -->
-<!-- ========================= -->
-
-<div
-id="timer"
-class="timer hidden">
-
-<span id="timerText">
-00:00
-</span>
-
-<button onclick="stopTimer()">
-停止
-</button>
-
+<div id="timer" class="timer hidden">
+ <span id="timerText">00:00</span>
+ <button onclick="stopTimer()">停止</button>
 </div>
 
-
-<!-- ========================= -->
-<!-- NAV -->
-<!-- ========================= -->
 
 <nav class="bottom">
-
-<div class="bottom-inner">
-
-
-<button
-class="active"
-onclick="showPage('workout',this)">
-
-記録
-
-</button>
-
-
-<button
-onclick="showPage('history',this)">
-
-履歴
-
-</button>
-
-
-<button
-onclick="showPage('settings',this)">
-
-設定
-
-</button>
-
-
-</div>
-
+ <div class="bottom-inner">
+  <button class="active" onclick="showPage('workout',this)">記録</button>
+  <button onclick="showPage('history',this)">履歴</button>
+  <button onclick="showPage('settings',this)">設定</button>
+ </div>
 </nav>
-
 
 </div>
 
 
 <script>
 
-
 /* =========================
    DATABASE
 ========================= */
 
-const KEY="WORKOUT_LOG_V5";
+const KEY="WORKOUT_LOG_V6";
 
+let db;
 
-let db=JSON.parse(
- localStorage.getItem(KEY) ||
- '{"history":[],"draft":[],"customExercises":{}}'
-);
-
-
-if(!db.history){
- db.history=[];
+try{
+ db=JSON.parse(localStorage.getItem(KEY));
+}catch{
+ db=null;
 }
 
-if(!db.draft){
- db.draft=[];
+if(!db){
+ db={
+  history:[],
+  draft:[],
+  customExercises:{}
+ };
 }
 
-if(!db.customExercises){
- db.customExercises={};
-}
+if(!Array.isArray(db.history))db.history=[];
+if(!Array.isArray(db.draft))db.draft=[];
+if(!db.customExercises)db.customExercises={};
+
+let draft=db.draft;
 
 
-let draft=db.draft || [];
+/* =========================
+   UTILITY
+========================= */
 
-
-const uid=()=>{
-
- return Date.now().toString(36)+
+const uid=()=>
+ Date.now().toString(36)+
  Math.random().toString(36).substring(2);
-
-};
-
 
 const esc=s=>String(s??"").replace(
  /[&<>"']/g,
@@ -917,6 +596,11 @@ const esc=s=>String(s??"").replace(
   "'":"&#39;"
  }[m])
 );
+
+function save(){
+ db.draft=draft;
+ localStorage.setItem(KEY,JSON.stringify(db));
+}
 
 
 /* =========================
@@ -1017,99 +701,19 @@ const exercises={
 
 };
 
-
 const parts=Object.keys(exercises);
 
-
-/* =========================
-   CUSTOM EXERCISES
-========================= */
-
 parts.forEach(part=>{
-
  if(!Array.isArray(db.customExercises[part])){
   db.customExercises[part]=[];
  }
-
 });
 
-
 function getExerciseList(part){
-
- const defaultList=
- exercises[part] || [];
-
- const customList=
- db.customExercises[part] || [];
-
  return [
-  ...defaultList,
-  ...customList
+  ...(exercises[part]||[]),
+  ...(db.customExercises[part]||[])
  ];
-
-}
-
-
-function addCustomExercise(){
-
- const input=
- document.getElementById(
-  "customExerciseInput"
- );
-
- const name=
- input.value.trim();
-
-
- if(!name){
-
-  alert("種目名を入力してください");
-
-  return;
-
- }
-
-
- if(
-  !db.customExercises[selectedPart]
- ){
-
-  db.customExercises[selectedPart]=[];
-
- }
-
-
- const exists=
- getExerciseList(selectedPart)
- .some(
-  x=>x===name
- );
-
-
- if(exists){
-
-  alert("この種目はすでに登録されています");
-
-  return;
-
- }
-
-
- db.customExercises[selectedPart].push(name);
-
-
- input.value="";
-
-
- saveDatabase();
-
- renderExercises();
-
-
- alert(
-  "「"+name+"」を追加しました！"
- );
-
 }
 
 
@@ -1119,143 +723,78 @@ function addCustomExercise(){
 
 let selectedMethod="normal";
 
-
 let selectedPart=
- localStorage.getItem("WORKOUT_LAST_PART") ||
+ localStorage.getItem("WORKOUT_LAST_PART")||
  parts[0];
 
-
 let selectedExercises=[];
-
 
 let normalCount=3;
 
 
 /* =========================
-   SAVE
+   CUSTOM EXERCISE
 ========================= */
 
-function save(){
+function addCustomExercise(){
 
- db.draft=draft;
+ const input=document.getElementById("customExerciseInput");
+ const name=input.value.trim();
 
- localStorage.setItem(
-  KEY,
-  JSON.stringify(db)
- );
-
-}
-
-
-function saveDatabase(){
-
- db.draft=draft;
-
- localStorage.setItem(
-  KEY,
-  JSON.stringify(db)
- );
-
-}
-
-
-/* =========================
-   PREVIOUS
-========================= */
-
-function previous(name){
-
- if(!name)return null;
-
- for(const workout of db.history){
-
-  for(const ex of workout.exercises || []){
-
-   if(ex.name===name){
-
-    return ex;
-
-   }
-
-  }
-
+ if(!name){
+  alert("種目名を入力してください");
+  return;
  }
 
- return null;
+ if(getExerciseList(selectedPart).includes(name)){
+  alert("この種目はすでに登録されています");
+  return;
+ }
+
+ db.customExercises[selectedPart].push(name);
+
+ input.value="";
+
+ save();
+ renderExercises();
 
 }
 
 
 /* =========================
-   METHOD SELECT
+   METHOD
 ========================= */
 
 function selectMethod(method){
 
  selectedMethod=method;
-
  selectedExercises=[];
-
 
  document
  .querySelectorAll(".method-btn")
- .forEach(b=>
-  b.classList.remove("active")
- );
-
+ .forEach(b=>b.classList.remove("active"));
 
  document
  .getElementById("method-"+method)
  .classList.add("active");
 
-
- const area=
- document.getElementById("setCountArea");
-
+ const info=document.getElementById("methodInfo");
 
  if(method==="normal"){
-
-  area.classList.remove("hidden");
-
-  document.getElementById("methodInfo")
-  .textContent=
-  "通常セットは1種目を選択してください。";
-
+  info.textContent="通常セットは1種目を選択してください。";
  }
 
-
- else if(method==="drop"){
-
-  area.classList.add("hidden");
-
-  document.getElementById("methodInfo")
-  .textContent=
-  "ドロップセットは1種目を選択してください。";
-
+ if(method==="drop"){
+  info.textContent="ドロップセットは1種目を選択してください。各セット内で重量を落として記録できます。";
  }
 
-
- else if(method==="superset"){
-
-  area.classList.add("hidden");
-
-  document.getElementById("methodInfo")
-  .textContent=
-  "スーパーセットは2種目以上を選択してください。";
-
+ if(method==="superset"){
+  info.textContent="スーパーセットは2種目以上を選択してください。";
  }
 
-
- else if(method==="giant"){
-
-  area.classList.add("hidden");
-
-  document.getElementById("methodInfo")
-  .textContent=
-  "ジャイアントセットは2〜4種目を選択してください。";
-
+ if(method==="giant"){
+  info.textContent="ジャイアントセットは2〜4種目を選択してください。";
  }
-
 
  renderExercises();
 
@@ -1263,37 +802,25 @@ function selectMethod(method){
 
 
 /* =========================
-   PART UI
+   PART
 ========================= */
 
 function renderParts(){
 
- const root=
- document.getElementById("partGrid");
-
-
- root.innerHTML=
+ document.getElementById("partGrid").innerHTML=
  parts.map(part=>`
-
  <button
- class="part-btn ${
-  selectedPart===part?"active":""
- }"
- onclick="selectPart('${esc(part)}')">
-
- ${esc(part)}
-
+ class="part-btn ${selectedPart===part?"active":""}"
+ onclick="selectPart('${part}')">
+ ${part}
  </button>
-
  `).join("");
 
 }
 
-
 function selectPart(part){
 
  selectedPart=part;
-
  selectedExercises=[];
 
  localStorage.setItem(
@@ -1308,105 +835,52 @@ function selectPart(part){
 
 
 /* =========================
-   EXERCISE UI
+   EXERCISE SELECT
 ========================= */
 
 function renderExercises(){
 
- const root=
- document.getElementById("exerciseGrid");
+ const list=getExerciseList(selectedPart);
 
-
- const list=
- getExerciseList(selectedPart);
-
-
- root.innerHTML=
+ document.getElementById("exerciseGrid").innerHTML=
  list.map(name=>`
-
  <button
  class="exercise-btn ${
-  selectedExercises.includes(name)
-  ?"selected"
-  :""
+  selectedExercises.includes(name)?"selected":""
  }"
  onclick="selectExercise('${esc(name)}')">
-
  ${esc(name)}
-
  </button>
-
  `).join("");
-
 
  updateSelectedInfo();
 
 }
 
-
 function selectExercise(name){
 
- /* 通常・ドロップは1種目 */
-
  if(
-  selectedMethod==="normal" ||
+  selectedMethod==="normal"||
   selectedMethod==="drop"
  ){
-
   selectedExercises=[name];
-
  }
 
+ else{
 
- /* スーパーセット */
-
- else if(
-  selectedMethod==="superset"
- ){
-
-  if(
-   selectedExercises.includes(name)
-  ){
+  if(selectedExercises.includes(name)){
 
    selectedExercises=
-   selectedExercises.filter(
-    x=>x!==name
-   );
+   selectedExercises.filter(x=>x!==name);
 
   }else{
 
-   selectedExercises.push(name);
-
-  }
-
- }
-
-
- /* ジャイアントセット */
-
- else if(
-  selectedMethod==="giant"
- ){
-
-  if(
-   selectedExercises.includes(name)
-  ){
-
-   selectedExercises=
-   selectedExercises.filter(
-    x=>x!==name
-   );
-
-  }else{
-
-   if(selectedExercises.length>=4){
-
-    alert(
-     "ジャイアントセットは最大4種目です"
-    );
-
+   if(
+    selectedMethod==="giant"&&
+    selectedExercises.length>=4
+   ){
+    alert("ジャイアントセットは最大4種目です");
     return;
-
    }
 
    selectedExercises.push(name);
@@ -1415,43 +889,26 @@ function selectExercise(name){
 
  }
 
-
  renderExercises();
 
 }
 
-
 function updateSelectedInfo(){
 
- const box=
- document.getElementById(
-  "selectedInfo"
- );
+ const box=document.getElementById("selectedInfo");
 
-
- if(
-  !selectedExercises.length
- ){
-
+ if(!selectedExercises.length){
   box.classList.add("hidden");
-
   return;
-
  }
-
 
  box.classList.remove("hidden");
 
-
  box.innerHTML=
  "<b>選択中：</b> "+
- selectedExercises
- .map(
-  (name,i)=>
-  `${i+1}. ${esc(name)}`
- )
- .join(" / ");
-
+ selectedExercises.map(
+  (name,i)=>`${i+1}. ${esc(name)}`
+ ).join(" / ");
 
 }
 
@@ -1466,205 +923,132 @@ function setNormalCount(count){
 
  document
  .querySelectorAll(".count-btn")
- .forEach(b=>
-  b.classList.remove("active")
- );
+ .forEach(b=>b.classList.remove("active"));
 
  document
- .getElementById(
-  "count"+count
- )
+ .getElementById("count"+count)
  .classList.add("active");
 
 }
 
 
 /* =========================
-   CREATE SET
+   CREATE DATA
 ========================= */
 
 function newSet(){
-
  return{
-
   id:uid(),
-
   weight:"",
-
   reps:"",
-
   assist:false,
-
   restPause:false,
-
   restSeconds:"",
-
+  restPauseReps:[],
   cheating:false,
-
   note:""
-
  };
+}
 
+function newDropStage(){
+ return{
+  id:uid(),
+  weight:"",
+  reps:""
+ };
+}
+
+function newRestPauseRep(){
+ return{
+  id:uid(),
+  reps:""
+ };
 }
 
 
 /* =========================
-   ADD SELECTED
+   ADD EXERCISE
 ========================= */
 
 function addSelectedExercise(){
 
  if(!selectedExercises.length){
-
   alert("種目を選択してください");
-
   return;
-
  }
 
 
- /* 通常セット */
-
- if(
-  selectedMethod==="normal"
- ){
-
-  const name=
-  selectedExercises[0];
-
+ if(selectedMethod==="normal"){
 
   const ex={
-
    id:uid(),
-
    type:"normal",
-
    part:selectedPart,
-
-   name:name,
-
+   name:selectedExercises[0],
    sets:[]
-
   };
 
-
-  for(
-   let i=0;
-   i<normalCount;
-   i++
-  ){
-
-   ex.sets.push(
-    newSet()
-   );
-
+  for(let i=0;i<normalCount;i++){
+   ex.sets.push(newSet());
   }
-
 
   draft.push(ex);
 
  }
 
 
- /* ドロップセット */
-
- else if(
-  selectedMethod==="drop"
- ){
-
-  const name=
-  selectedExercises[0];
-
+ else if(selectedMethod==="drop"){
 
   const ex={
-
    id:uid(),
-
    type:"drop",
-
    part:selectedPart,
-
-   name:name,
-
+   name:selectedExercises[0],
    sets:[]
-
   };
 
+  for(let i=0;i<normalCount;i++){
 
-  for(
-   let i=0;
-   i<3;
-   i++
-  ){
+   const set=newSet();
 
-   ex.sets.push(
-    newSet()
-   );
+   set.drops=[
+    newDropStage(),
+    newDropStage()
+   ];
+
+   ex.sets.push(set);
 
   }
-
 
   draft.push(ex);
 
  }
 
 
- /* スーパーセット */
+ else if(selectedMethod==="superset"){
 
- else if(
-  selectedMethod==="superset"
- ){
-
-  if(
-   selectedExercises.length<2
-  ){
-
-   alert(
-    "スーパーセットは2種目以上選択してください"
-   );
-
+  if(selectedExercises.length<2){
+   alert("スーパーセットは2種目以上選択してください");
    return;
-
   }
-
 
   const groupId=uid();
 
-
-  selectedExercises.forEach(
-  (name,index)=>{
+  selectedExercises.forEach((name,index)=>{
 
    const ex={
-
     id:uid(),
-
     type:"superset",
-
-    groupId:groupId,
-
+    groupId,
     groupIndex:index+1,
-
     part:selectedPart,
-
-    name:name,
-
+    name,
     sets:[]
-
    };
 
-
-   for(
-    let i=0;
-    i<3;
-    i++
-   ){
-
-    ex.sets.push(
-     newSet()
-    );
-
+   for(let i=0;i<3;i++){
+    ex.sets.push(newSet());
    }
-
 
    draft.push(ex);
 
@@ -1673,75 +1057,30 @@ function addSelectedExercise(){
  }
 
 
- /* ジャイアントセット */
+ else if(selectedMethod==="giant"){
 
- else if(
-  selectedMethod==="giant"
- ){
-
-  if(
-   selectedExercises.length<2
-  ){
-
-   alert(
-    "ジャイアントセットは2種目以上選択してください"
-   );
-
+  if(selectedExercises.length<2){
+   alert("ジャイアントセットは2種目以上選択してください");
    return;
-
   }
-
-
-  if(
-   selectedExercises.length>4
-  ){
-
-   alert(
-    "ジャイアントセットは最大4種目です"
-   );
-
-   return;
-
-  }
-
 
   const groupId=uid();
 
-
-  selectedExercises.forEach(
-  (name,index)=>{
+  selectedExercises.forEach((name,index)=>{
 
    const ex={
-
     id:uid(),
-
     type:"giant",
-
-    groupId:groupId,
-
+    groupId,
     groupIndex:index+1,
-
     part:selectedPart,
-
-    name:name,
-
+    name,
     sets:[]
-
    };
 
-
-   for(
-    let i=0;
-    i<3;
-    i++
-   ){
-
-    ex.sets.push(
-     newSet()
-    );
-
+   for(let i=0;i<3;i++){
+    ex.sets.push(newSet());
    }
-
 
    draft.push(ex);
 
@@ -1752,11 +1091,8 @@ function addSelectedExercise(){
 
  selectedExercises=[];
 
-
  save();
-
  render();
-
  renderExercises();
 
 }
@@ -1768,31 +1104,15 @@ function addSelectedExercise(){
 
 function deleteExercise(id){
 
- const target=
- draft.find(
-  e=>e.id===id
- );
+ const target=draft.find(e=>e.id===id);
 
+ if(target?.groupId){
 
- if(
-  target &&
-  target.groupId
- ){
+  if(confirm(
+   "このセット法に含まれる種目をすべて削除しますか？"
+  )){
 
-  const group=
-  draft.filter(
-   e=>e.groupId===target.groupId
-  );
-
-
-  if(
-   confirm(
-    "このセット法に含まれる種目をすべて削除しますか？"
-   )
-  ){
-
-   draft=
-   draft.filter(
+   draft=draft.filter(
     e=>e.groupId!==target.groupId
    );
 
@@ -1800,131 +1120,197 @@ function deleteExercise(id){
 
  }else{
 
-  draft=
-  draft.filter(
-   e=>e.id!==id
-  );
+  draft=draft.filter(e=>e.id!==id);
 
  }
 
-
  save();
-
  render();
 
 }
 
 
 /* =========================
-   ADD SET
+   SET ACTIONS
 ========================= */
 
 function addSet(eid){
 
- const e=
- draft.find(
-  x=>x.id===eid
- );
+ const e=draft.find(x=>x.id===eid);
 
  if(!e)return;
 
+ const set=newSet();
 
- e.sets.push(
-  newSet()
- );
+ if(e.type==="drop"){
+  set.drops=[
+   newDropStage(),
+   newDropStage()
+  ];
+ }
 
+ e.sets.push(set);
 
  save();
-
  render();
 
 }
-
-
-/* =========================
-   DELETE SET
-========================= */
 
 function deleteSet(eid,sid){
 
- const e=
- draft.find(
-  x=>x.id===eid
- );
+ const e=draft.find(x=>x.id===eid);
 
  if(!e)return;
 
-
  if(e.sets.length<=1){
-
-  alert(
-   "最低1セットは残してください"
-  );
-
+  alert("最低1セットは残してください");
   return;
-
  }
 
-
- e.sets=
- e.sets.filter(
-  s=>s.id!==sid
- );
-
+ e.sets=e.sets.filter(s=>s.id!==sid);
 
  save();
-
  render();
 
 }
 
 
 /* =========================
-   UPDATE
+   DROP ACTIONS
 ========================= */
 
-function updateExercise(
- id,
- key,
- value
-){
+function addDropStage(eid,sid){
 
- const e=
- draft.find(
-  x=>x.id===id
- );
-
+ const e=draft.find(x=>x.id===eid);
  if(!e)return;
 
- e[key]=value;
+ const set=e.sets.find(s=>s.id===sid);
+ if(!set)return;
+
+ if(!Array.isArray(set.drops)){
+  set.drops=[];
+ }
+
+ set.drops.push(newDropStage());
+
+ save();
+ render();
+
+}
+
+function deleteDropStage(eid,sid,did){
+
+ const e=draft.find(x=>x.id===eid);
+ if(!e)return;
+
+ const set=e.sets.find(s=>s.id===sid);
+ if(!set)return;
+
+ if(!Array.isArray(set.drops))return;
+
+ if(set.drops.length<=1){
+  alert("最低1段階は残してください");
+  return;
+ }
+
+ set.drops=set.drops.filter(d=>d.id!==did);
+
+ save();
+ render();
+
+}
+
+function updateDropStage(eid,sid,did,key,value){
+
+ const e=draft.find(x=>x.id===eid);
+ if(!e)return;
+
+ const set=e.sets.find(s=>s.id===sid);
+ if(!set)return;
+
+ const drop=(set.drops||[])
+ .find(d=>d.id===did);
+
+ if(!drop)return;
+
+ drop[key]=value;
 
  save();
 
 }
 
 
-function updateSet(
- eid,
- sid,
- key,
- value
-){
+/* =========================
+   REST PAUSE ACTIONS
+========================= */
 
- const e=
- draft.find(
-  x=>x.id===eid
- );
+function addRestPauseRep(eid,sid){
 
+ const e=draft.find(x=>x.id===eid);
  if(!e)return;
 
+ const set=e.sets.find(s=>s.id===sid);
+ if(!set)return;
 
- const s=
- e.sets.find(
-  x=>x.id===sid
- );
+ if(!Array.isArray(set.restPauseReps)){
+  set.restPauseReps=[];
+ }
 
+ set.restPauseReps.push(newRestPauseRep());
+
+ save();
+ render();
+
+}
+
+function deleteRestPauseRep(eid,sid,rid){
+
+ const e=draft.find(x=>x.id===eid);
+ if(!e)return;
+
+ const set=e.sets.find(s=>s.id===sid);
+ if(!set)return;
+
+ set.restPauseReps=
+ (set.restPauseReps||[])
+ .filter(r=>r.id!==rid);
+
+ save();
+ render();
+
+}
+
+function updateRestPauseRep(eid,sid,rid,value){
+
+ const e=draft.find(x=>x.id===eid);
+ if(!e)return;
+
+ const set=e.sets.find(s=>s.id===sid);
+ if(!set)return;
+
+ const item=(set.restPauseReps||[])
+ .find(r=>r.id===rid);
+
+ if(!item)return;
+
+ item.reps=value;
+
+ save();
+
+}
+
+
+/* =========================
+   UPDATE / TOGGLE
+========================= */
+
+function updateSet(eid,sid,key,value){
+
+ const e=draft.find(x=>x.id===eid);
+ if(!e)return;
+
+ const s=e.sets.find(x=>x.id===sid);
  if(!s)return;
-
 
  s[key]=value;
 
@@ -1932,59 +1318,67 @@ function updateSet(
 
 }
 
+function toggleSet(eid,sid,key){
 
-/* =========================
-   TOGGLE
-========================= */
-
-function toggleSet(
- eid,
- sid,
- key
-){
-
- const e=
- draft.find(
-  x=>x.id===eid
- );
-
+ const e=draft.find(x=>x.id===eid);
  if(!e)return;
 
-
- const s=
- e.sets.find(
-  x=>x.id===sid
- );
-
+ const s=e.sets.find(x=>x.id===sid);
  if(!s)return;
-
 
  s[key]=!s[key];
 
- save();
+ if(
+  key==="restPause"&&
+  s[key]&&
+  !Array.isArray(s.restPauseReps)
+ ){
+  s.restPauseReps=[];
+ }
 
+ save();
  render();
 
 }
 
 
 /* =========================
-   TYPE NAME
+   PREVIOUS
 ========================= */
 
+function previous(name){
+
+ for(const workout of db.history){
+
+  for(const ex of workout.exercises||[]){
+
+   if(ex.name===name)return ex;
+
+  }
+
+ }
+
+ return null;
+
+}
+
 function getTypeName(type){
-
- return {
-
+ return{
   normal:"通常",
-
   drop:"ドロップ",
-
   superset:"スーパー",
-
   giant:"ジャイアント"
+ }[type]||"通常";
+}
 
- }[type] || "通常";
+function formatRestPause(s){
+
+ const reps=(s.restPauseReps||[])
+ .filter(r=>r.reps!=="")
+ .map(r=>`＋${r.reps}回`)
+ .join(" ");
+
+ return reps;
 
 }
 
@@ -1995,374 +1389,373 @@ function getTypeName(type){
 
 function render(){
 
- const root=
- document.getElementById(
-  "exerciseList"
- );
-
+ const root=document.getElementById("exerciseList");
 
  root.innerHTML="";
-
 
  if(!draft.length){
 
   root.innerHTML=`
   <div class="card empty">
-  種目を追加してトレーニング開始
-  </div>
-  `;
+   種目を追加してトレーニング開始
+  </div>`;
 
   return;
 
  }
 
-
  let lastGroup=null;
 
+ draft.forEach((e,index)=>{
 
- draft.forEach(
- (e,index)=>{
+  const prev=previous(e.name);
 
-
- const typeName=
- getTypeName(e.type);
+  let html=`<div class="card">`;
 
 
- const prev=
- previous(e.name);
+  if(e.groupId&&e.groupId!==lastGroup){
 
+   const groupNames=draft
+   .filter(x=>x.groupId===e.groupId)
+   .map(x=>esc(x.name))
+   .join(" → ");
 
- let html=`
+   html+=`
+   <div class="group-label">
+    ${getTypeName(e.type)}セット：${groupNames}
+   </div>`;
 
- <div class="card">
+  }
 
-
- `;
-
-
- /* グループ表示 */
-
- if(
-  e.groupId &&
-  e.groupId!==lastGroup
- ){
-
-  const groupExercises=
-  draft
-  .filter(
-   x=>x.groupId===e.groupId
-  )
-  .map(
-   x=>esc(x.name)
-  )
-  .join(" → ");
+  lastGroup=e.groupId||null;
 
 
   html+=`
 
-  <div class="group-label">
+  <div class="row between">
 
-  ${typeName}セット：
-  ${groupExercises}
+   <div class="title">
+    ${index+1}. ${esc(e.name)}
+    <span class="badge">${getTypeName(e.type)}</span>
+   </div>
+
+   <button
+   class="btn red"
+   onclick="deleteExercise('${e.id}')">
+   削除
+   </button>
 
   </div>
 
+  <div class="sub">${esc(e.part||"")}</div>
   `;
 
- }
+
+  /* PREVIOUS */
+
+  if(prev){
+
+   let prevText="";
+
+   if(prev.type==="drop"){
+
+    prevText=prev.sets.map((s,i)=>{
+
+     const main=
+     `${s.weight||"-"}kg × ${s.reps||"-"}回`;
+
+     const drops=(s.drops||[])
+     .map(d=>`${d.weight||"-"}kg × ${d.reps||"-"}回`)
+     .join(" → ");
+
+     const rest=formatRestPause(s);
+
+     return`
+     SET${i+1}：${main}
+     ${drops?" → "+drops:""}
+     ${rest?" "+rest:""}
+     `;
+
+    }).join("<br>");
+
+   }else{
+
+    prevText=prev.sets.map((s,i)=>{
+
+     const rest=formatRestPause(s);
+
+     return`
+     SET${i+1}：
+     ${s.weight||"-"}kg × ${s.reps||"-"}回
+     ${rest?" "+rest:""}
+     `;
+
+    }).join("<br>");
+
+   }
+
+   html+=`
+   <div class="prev">
+    前回記録：<br>
+    ${prevText}
+   </div>`;
+
+  }
 
 
- lastGroup=e.groupId || null;
+  /* SET */
+
+  e.sets.forEach((s,i)=>{
+
+   /* 古いデータとの互換性 */
+   if(!Array.isArray(s.restPauseReps)){
+    s.restPauseReps=[];
+   }
+
+   html+=`
+   <div class="set">
+
+    <div class="setgrid">
+
+     <div class="setnum">
+      SET<br>${i+1}
+     </div>
+
+     <input
+     type="number"
+     step="0.5"
+     placeholder="重量 kg"
+     value="${esc(s.weight)}"
+     oninput="updateSet('${e.id}','${s.id}','weight',this.value)">
+
+     <input
+     type="number"
+     placeholder="回数"
+     value="${esc(s.reps)}"
+     oninput="updateSet('${e.id}','${s.id}','reps',this.value)">
+
+     <button
+     class="btn red"
+     onclick="deleteSet('${e.id}','${s.id}')">
+     ×
+     </button>
+
+    </div>
+   `;
 
 
- html+=`
+   /* DROP STAGES */
 
- <div class="row between"
- style="margin-top:${
-  e.groupId ? "8px" : "0"
- }">
+   if(e.type==="drop"){
 
- <div class="title">
+    html+=`
+    <div class="drop-container">
+     <div class="drop-title">ドロップ内容</div>
+    `;
 
- ${index+1}.
- ${esc(e.name)}
+    (s.drops||[]).forEach((d,j)=>{
 
- <span class="badge">
- ${typeName}
- </span>
+     html+=`
+     <div class="drop-stage">
 
- </div>
+      <div class="drop-label">${j+1}</div>
+
+      <input
+      type="number"
+      step="0.5"
+      placeholder="重量 kg"
+      value="${esc(d.weight)}"
+      oninput="updateDropStage('${e.id}','${s.id}','${d.id}','weight',this.value)">
+
+      <input
+      type="number"
+      placeholder="回数"
+      value="${esc(d.reps)}"
+      oninput="updateDropStage('${e.id}','${s.id}','${d.id}','reps',this.value)">
+
+      <button
+      class="btn red"
+      onclick="deleteDropStage('${e.id}','${s.id}','${d.id}')">
+      ×
+      </button>
+
+     </div>
+     `;
+
+    });
+
+    html+=`
+
+     <button
+     class="btn dark full"
+     style="margin-top:8px"
+     onclick="addDropStage('${e.id}','${s.id}')">
+     ＋ ドロップを追加
+     </button>
+
+    </div>
+    `;
+
+   }
 
 
- <button
- class="btn red"
- onclick="deleteExercise('${e.id}')">
+   /* OPTIONS */
 
- 削除
+   html+=`
+   <div class="options">
 
- </button>
+    <button
+    class="toggle ${s.assist?'active':''}"
+    onclick="toggleSet('${e.id}','${s.id}','assist')">
+    補助
+    </button>
 
- </div>
+    <button
+    class="toggle ${s.restPause?'active':''}"
+    onclick="toggleSet('${e.id}','${s.id}','restPause')">
+    レストポーズ
+    </button>
+
+    <button
+    class="toggle ${s.cheating?'active':''}"
+    onclick="toggleSet('${e.id}','${s.id}','cheating')">
+    チーティング
+    </button>
+
+   </div>
+   `;
 
 
- <div class="sub">
- ${esc(e.part || "")}
- </div>
+   /* REST PAUSE */
+
+   if(s.restPause){
+
+    html+=`
+    <div class="rest-container">
+
+     <div class="rest-title">
+      レストポーズ追加回数
+     </div>
+    `;
+
+    s.restPauseReps.forEach((r,j)=>{
+
+     html+=`
+     <div class="rest-rep-row">
+
+      <div class="drop-label">
+       ＋${j+1}
+      </div>
+
+      <input
+      type="number"
+      placeholder="追加回数"
+      value="${esc(r.reps)}"
+      oninput="
+      updateRestPauseRep(
+       '${e.id}',
+       '${s.id}',
+       '${r.id}',
+       this.value
+      )">
+
+      <button
+      class="btn red"
+      onclick="
+      deleteRestPauseRep(
+       '${e.id}',
+       '${s.id}',
+       '${r.id}'
+      )">
+      ×
+      </button>
+
+     </div>
+     `;
+
+    });
+
+    html+=`
+
+     <button
+     class="btn dark full"
+     style="margin-top:8px"
+     onclick="addRestPauseRep('${e.id}','${s.id}')">
+     ＋ 追加回数を記録
+     </button>
+
+    </div>
+    `;
+
+   }
 
 
- `;
+   /* REST TIMER */
+
+   if(s.restPause){
+
+    html+=`
+    <div class="row" style="margin-top:8px">
+
+     <input
+     type="number"
+     placeholder="休憩秒数"
+     value="${esc(s.restSeconds)}"
+     oninput="
+     updateSet(
+      '${e.id}',
+      '${s.id}',
+      'restSeconds',
+      this.value
+     )">
+
+     <button
+     class="btn"
+     onclick="startTimer(${Number(s.restSeconds)||15})">
+     タイマー
+     </button>
+
+    </div>
+    `;
+
+   }
 
 
- /* 前回 */
+   /* NOTE */
 
- if(prev){
+   html+=`
+   <input
+   style="margin-top:7px"
+   placeholder="メモ"
+   value="${esc(s.note)}"
+   oninput="
+   updateSet(
+    '${e.id}',
+    '${s.id}',
+    'note',
+    this.value
+   )">
+
+   </div>
+   `;
+
+  });
+
 
   html+=`
 
-  <div class="prev">
-
-  前回記録：
-
-  ${prev.sets.map(
-   (s,i)=>
-   `SET${i+1}：
-   ${s.weight||"-"}kg ×
-   ${s.reps||"-"}回`
-  ).join("<br>")}
-
+  <div class="exercise-actions">
+   <button
+   class="btn dark"
+   onclick="addSet('${e.id}')">
+   ＋ セット
+   </button>
   </div>
 
-  `;
-
- }
-
-
- /* SET */
-
- e.sets.forEach(
- (s,i)=>{
-
-
- html+=`
-
- <div class="set">
-
-
- <div class="setgrid">
-
-
- <div class="setnum">
-
- SET
- <br>
- ${i+1}
-
- </div>
-
-
- <input
- type="number"
- step="0.5"
- placeholder="重量 kg"
- value="${esc(s.weight)}"
-
- oninput="
- updateSet(
- '${e.id}',
- '${s.id}',
- 'weight',
- this.value
- )
- "
- >
-
-
- <input
- type="number"
- placeholder="回数"
- value="${esc(s.reps)}"
-
- oninput="
- updateSet(
- '${e.id}',
- '${s.id}',
- 'reps',
- this.value
- )
- "
- >
-
-
- <button
- class="btn red"
- onclick="
- deleteSet(
- '${e.id}',
- '${s.id}'
- )
- ">
-
- ×
-
- </button>
-
-
- </div>
-
-
- <div class="options">
-
-
- <button
- class="toggle
- ${s.assist?'active':''}"
- onclick="
- toggleSet(
- '${e.id}',
- '${s.id}',
- 'assist'
- )
- ">
-
- 補助
-
- </button>
-
-
- <button
- class="toggle
- ${s.restPause?'active':''}"
- onclick="
- toggleSet(
- '${e.id}',
- '${s.id}',
- 'restPause'
- )
- ">
-
- レストポーズ
-
- </button>
-
-
- <button
- class="toggle
- ${s.cheating?'active':''}"
- onclick="
- toggleSet(
- '${e.id}',
- '${s.id}',
- 'cheating'
- )
- ">
-
- チーティング
-
- </button>
-
-
- </div>
-
-
- `;
-
-
- if(s.restPause){
-
-  html+=`
-
-  <div
-  class="row"
-  style="margin-top:7px">
-
-  <input
-  type="number"
-  placeholder="休憩秒数"
-  value="${esc(s.restSeconds)}"
-
-  oninput="
-  updateSet(
-   '${e.id}',
-   '${s.id}',
-   'restSeconds',
-   this.value
-  )
-  ">
-
-
-  <button
-  class="btn"
-  onclick="
-  startTimer(
-   ${Number(s.restSeconds)||15}
-  )
-  ">
-
-  タイマー
-
-  </button>
-
   </div>
-
   `;
 
- }
-
-
- html+=`
-
- <input
- style="margin-top:7px"
- placeholder="メモ"
- value="${esc(s.note)}"
-
- oninput="
- updateSet(
-  '${e.id}',
-  '${s.id}',
-  'note',
-  this.value
- )
- ">
-
-
- </div>
-
- `;
-
-
- });
-
-
- html+=`
-
- <div class="exercise-actions">
-
-
- <button
- class="btn dark"
- onclick="
- addSet('${e.id}')
- ">
-
- ＋ セット
-
- </button>
-
-
- </div>
-
-
- </div>
-
- `;
-
-
- root.insertAdjacentHTML(
-  "beforeend",
-  html
- );
-
+  root.insertAdjacentHTML("beforeend",html);
 
  });
 
@@ -2376,47 +1769,24 @@ function render(){
 function finishWorkout(){
 
  if(!draft.length){
-
-  alert(
-   "種目を追加してください"
-  );
-
+  alert("種目を追加してください");
   return;
-
  }
 
-
- const workout={
-
+ db.history.unshift({
   id:uid(),
-
-  date:
-  new Date().toISOString(),
-
-  exercises:
-  JSON.parse(
-   JSON.stringify(draft)
-  )
-
- };
-
-
- db.history.unshift(
-  workout
- );
-
+  date:new Date().toISOString(),
+  exercises:JSON.parse(JSON.stringify(draft))
+ });
 
  draft=[];
 
  save();
 
  render();
-
  renderHistory();
 
- alert(
-  "トレーニングを保存しました！"
- );
+ alert("トレーニングを保存しました！");
 
 }
 
@@ -2428,65 +1798,52 @@ function finishWorkout(){
 function copyLastWorkout(){
 
  if(!db.history.length){
-
-  alert(
-   "まだ前回の記録がありません"
-  );
-
+  alert("まだ前回の記録がありません");
   return;
-
  }
 
-
- const last=
- db.history[0];
-
-
- draft=
- JSON.parse(
-  JSON.stringify(
-   last.exercises
-  )
+ draft=JSON.parse(
+  JSON.stringify(db.history[0].exercises)
  );
 
+ const groupMap={};
 
- draft.forEach(
- e=>{
+ draft.forEach(e=>{
 
   e.id=uid();
 
   if(e.groupId){
 
-   /*
-    グループIDはそのまま
-    同じスーパーセット/
-    ジャイアントセットとして復元
-   */
+   if(!groupMap[e.groupId]){
+    groupMap[e.groupId]=uid();
+   }
+
+   e.groupId=groupMap[e.groupId];
 
   }
 
-  e.sets.forEach(
-   s=>{
+  e.sets.forEach(s=>{
 
-    s.id=uid();
+   s.id=uid();
 
-    s.weight="";
-    s.reps="";
+   s.weight="";
+   s.reps="";
+   s.restPauseReps=[];
 
-   }
-  );
+   (s.drops||[]).forEach(d=>{
+    d.id=uid();
+    d.weight="";
+    d.reps="";
+   });
 
- }
- );
+  });
 
+ });
 
  save();
-
  render();
 
- alert(
-  "前回メニューをコピーしました！"
- );
+ alert("前回メニューをコピーしました！");
 
 }
 
@@ -2497,97 +1854,99 @@ function copyLastWorkout(){
 
 function renderHistory(){
 
- const root=
- document.getElementById(
-  "historyList"
- );
-
+ const root=document.getElementById("historyList");
 
  if(!db.history.length){
 
   root.innerHTML=`
   <div class="empty">
-  まだ記録がありません
-  </div>
-  `;
+   まだ記録がありません
+  </div>`;
 
   renderPR();
-
   return;
 
  }
 
+ root.innerHTML=db.history.map(w=>{
 
- root.innerHTML=
- db.history.map(
- w=>{
+  const date=new Date(w.date)
+  .toLocaleDateString(
+   "ja-JP",
+   {
+    year:"numeric",
+    month:"short",
+    day:"numeric"
+   }
+  );
 
+  return`
+  <div class="history-item">
 
- const date=
- new Date(w.date)
- .toLocaleDateString(
-  "ja-JP",
-  {
-   year:"numeric",
-   month:"short",
-   day:"numeric"
-  }
- );
+   <b>${date}</b>
 
+   ${w.exercises.map(e=>{
 
- return`
+    let setsText="";
 
- <div class="history-item">
+    if(e.type==="drop"){
 
- <b>
- ${date}
- </b>
+     setsText=e.sets.map((s,i)=>{
 
+      const drops=(s.drops||[])
+      .map(
+       d=>`${d.weight||"-"}kg × ${d.reps||"-"}回`
+      )
+      .join(" → ");
 
- ${w.exercises.map(
- e=>`
+      const rest=formatRestPause(s);
 
- <div class="history-exercise">
+      return`
+      <div class="history-set">
+       SET${i+1}：
+       ${s.weight||"-"}kg × ${s.reps||"-"}回
+       ${drops?" → "+drops:""}
+       ${rest?" "+rest:""}
+      </div>`;
 
- <strong>
- ${esc(e.name)}
- </strong>
+     }).join("");
 
- <div class="small">
+    }else{
 
- ${esc(e.part||"")}
- /
- ${getTypeName(e.type)}
+     setsText=e.sets.map((s,i)=>{
 
- </div>
+      const rest=formatRestPause(s);
 
+      return`
+      <div class="history-set">
+       SET${i+1}：
+       ${s.weight||"-"}kg × ${s.reps||"-"}回
+       ${rest?" "+rest:""}
+      </div>`;
 
- ${e.sets.map(
- (s,i)=>`
+     }).join("");
 
- <div class="history-set">
+    }
 
- SET${i+1}：
- ${s.weight||"-"}kg ×
- ${s.reps||"-"}回
+    return`
+    <div class="history-exercise">
 
- </div>
+     <strong>${esc(e.name)}</strong>
 
- `).join("")}
+     <div class="small">
+      ${esc(e.part||"")} /
+      ${getTypeName(e.type)}
+     </div>
 
+     ${setsText}
 
- </div>
+    </div>`;
 
- `
- ).join("")}
+   }).join("")}
 
-
- </div>
-
- `;
+  </div>`;
 
  }).join("");
-
 
  renderPR();
 
@@ -2600,39 +1959,32 @@ function renderHistory(){
 
 function renderPR(){
 
- const root=
- document.getElementById(
-  "prList"
- );
-
+ const root=document.getElementById("prList");
 
  const prs={};
 
+ db.history.forEach(w=>{
 
- db.history.forEach(
- w=>{
+  w.exercises.forEach(e=>{
 
-  w.exercises.forEach(
-  e=>{
+   e.sets.forEach(s=>{
 
-   if(!e.name)return;
+    const weights=[Number(s.weight)||0];
 
+    (s.drops||[]).forEach(d=>{
+     weights.push(Number(d.weight)||0);
+    });
 
-   e.sets.forEach(
-   s=>{
+    weights.forEach(weight=>{
 
-    const weight=
-    Number(s.weight)||0;
+     if(
+      !prs[e.name]||
+      weight>prs[e.name]
+     ){
+      prs[e.name]=weight;
+     }
 
-
-    if(
-     !prs[e.name] ||
-     weight>prs[e.name]
-    ){
-
-     prs[e.name]=weight;
-
-    }
+    });
 
    });
 
@@ -2640,42 +1992,25 @@ function renderPR(){
 
  });
 
-
- const names=
- Object.keys(prs);
-
+ const names=Object.keys(prs);
 
  if(!names.length){
 
   root.innerHTML=`
   <div class="empty">
-  まだPRがありません
-  </div>
-  `;
+   まだPRがありません
+  </div>`;
 
   return;
 
  }
 
-
- root.innerHTML=
- names.map(
- name=>`
-
+ root.innerHTML=names.map(name=>`
  <div class="pr">
-
- <span>
- ${esc(name)}
- </span>
-
- <b>
- ${prs[name]} kg
- </b>
-
+  <span>${esc(name)}</span>
+  <b>${prs[name]} kg</b>
  </div>
-
- `
- ).join("");
+ `).join("");
 
 }
 
@@ -2684,22 +2019,13 @@ function renderPR(){
    PAGE
 ========================= */
 
-function showPage(
- name,
- button
-){
+function showPage(name,button){
 
- [
-  "workout",
-  "history",
-  "settings"
- ].forEach(
- x=>{
+ ["workout","history","settings"]
+ .forEach(x=>{
 
   document
-  .getElementById(
-   x+"Page"
-  )
+  .getElementById(x+"Page")
   .classList.toggle(
    "hidden",
    x!==name
@@ -2707,28 +2033,16 @@ function showPage(
 
  });
 
-
  document
- .querySelectorAll(
-  ".bottom button"
- )
+ .querySelectorAll(".bottom button")
  .forEach(
-  b=>
-  b.classList.remove(
-   "active"
-  )
+  b=>b.classList.remove("active")
  );
 
-
- button.classList.add(
-  "active"
- );
-
+ button.classList.add("active");
 
  if(name==="history"){
-
   renderHistory();
-
  }
 
 }
@@ -2739,112 +2053,69 @@ function showPage(
 ========================= */
 
 let timerInterval=null;
-
 let timerEnd=0;
 
-
-function startTimer(
- seconds
-){
+function startTimer(seconds){
 
  stopTimer();
 
-
- timerEnd=
- Date.now()+
- seconds*1000;
-
+ timerEnd=Date.now()+seconds*1000;
 
  document
- .getElementById(
-  "timer"
- )
- .classList.remove(
-  "hidden"
- );
-
+ .getElementById("timer")
+ .classList.remove("hidden");
 
  updateTimer();
 
-
- timerInterval=
- setInterval(
+ timerInterval=setInterval(
   updateTimer,
   250
  );
 
 }
 
-
 function updateTimer(){
 
- const remaining=
- Math.max(
+ const remaining=Math.max(
   0,
   timerEnd-Date.now()
  );
 
-
- const sec=
- Math.ceil(
+ const sec=Math.ceil(
   remaining/1000
  );
 
-
- const m=
- String(
+ const m=String(
   Math.floor(sec/60)
  ).padStart(2,"0");
 
-
- const s=
- String(
+ const s=String(
   sec%60
  ).padStart(2,"0");
 
-
  document
- .getElementById(
-  "timerText"
- )
- .textContent=
- `${m}:${s}`;
-
+ .getElementById("timerText")
+ .textContent=`${m}:${s}`;
 
  if(remaining<=0){
 
-  clearInterval(
-   timerInterval
-  );
-
+  clearInterval(timerInterval);
 
   if(navigator.vibrate){
-
-   navigator.vibrate(
-    [200,100,200]
-   );
-
+   navigator.vibrate([200,100,200]);
   }
 
  }
 
 }
 
-
 function stopTimer(){
 
- clearInterval(
-  timerInterval
- );
-
+ clearInterval(timerInterval);
 
  document
- .getElementById(
-  "timer"
- )
- .classList.add(
-  "hidden"
- );
+ .getElementById("timer")
+ .classList.add("hidden");
 
 }
 
@@ -2855,50 +2126,25 @@ function stopTimer(){
 
 function backup(){
 
- const blob=
- new Blob(
-  [
-   JSON.stringify(
-    db,
-    null,
-    2
-   )
-  ],
-  {
-   type:"application/json"
-  }
+ const blob=new Blob(
+  [JSON.stringify(db,null,2)],
+  {type:"application/json"}
  );
 
+ const url=URL.createObjectURL(blob);
 
- const url=
- URL.createObjectURL(
-  blob
- );
-
-
- const a=
- document.createElement(
-  "a"
- );
-
+ const a=document.createElement("a");
 
  a.href=url;
 
-
  a.download=
  "workout-log-backup-"+
- new Date()
- .toISOString()
- .slice(0,10)+
+ new Date().toISOString().slice(0,10)+
  ".json";
-
 
  a.click();
 
-
- URL.revokeObjectURL(
-  url
- );
+ URL.revokeObjectURL(url);
 
 }
 
@@ -2909,51 +2155,32 @@ function backup(){
 
 function restore(event){
 
- const file=
- event.target.files[0];
-
+ const file=event.target.files[0];
 
  if(!file)return;
 
-
- const reader=
- new FileReader();
-
+ const reader=new FileReader();
 
  reader.onload=()=>{
 
   try{
 
    const imported=
-   JSON.parse(
-    reader.result
-   );
+   JSON.parse(reader.result);
 
-
-   if(
-    !imported.history ||
-    !Array.isArray(
-     imported.history
-    )
-   ){
-
+   if(!Array.isArray(imported.history)){
     throw new Error();
-
    }
-
 
    db=imported;
 
-
-   if(!db.draft){
+   if(!Array.isArray(db.draft)){
     db.draft=[];
    }
-
 
    if(!db.customExercises){
     db.customExercises={};
    }
-
 
    parts.forEach(part=>{
 
@@ -2962,33 +2189,21 @@ function restore(event){
       db.customExercises[part]
      )
     ){
-
      db.customExercises[part]=[];
-
     }
 
    });
 
-
-   draft=
-   db.draft||[];
-
+   draft=db.draft;
 
    save();
 
    renderParts();
-
    renderExercises();
-
    render();
-
    renderHistory();
 
-
-   alert(
-    "バックアップを復元しました！"
-   );
-
+   alert("バックアップを復元しました！");
 
   }catch{
 
@@ -2999,7 +2214,6 @@ function restore(event){
   }
 
  };
-
 
  reader.readAsText(file);
 
@@ -3012,38 +2226,28 @@ function restore(event){
 
 function clearAll(){
 
- if(
-  confirm(
-   "すべてのトレーニングデータを削除しますか？"
-  )
- ){
+ if(!confirm(
+  "すべてのトレーニングデータを削除しますか？"
+ ))return;
 
-  db={
-   history:[],
-   draft:[],
-   customExercises:{}
-  };
+ db={
+  history:[],
+  draft:[],
+  customExercises:{}
+ };
 
+ parts.forEach(part=>{
+  db.customExercises[part]=[];
+ });
 
-  parts.forEach(part=>{
-   db.customExercises[part]=[];
-  });
+ draft=[];
 
+ save();
 
-  draft=[];
-
-
-  save();
-
-  renderParts();
-
-  renderExercises();
-
-  render();
-
-  renderHistory();
-
- }
+ renderParts();
+ renderExercises();
+ render();
+ renderHistory();
 
 }
 
@@ -3053,15 +2257,10 @@ function clearAll(){
 ========================= */
 
 renderParts();
-
 renderExercises();
-
 setNormalCount(3);
-
 render();
-
 renderHistory();
-
 
 </script>
 
