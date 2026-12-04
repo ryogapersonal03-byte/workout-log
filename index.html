@@ -1223,7 +1223,7 @@ function dateKey(value){
 function scheduleAutoFinalize(){
  clearTimeout(autoFinalizeTimer);
  if(!draft.length) return;
- const last=Number(db.draftMeta?.lastActivityAt)||Date.now();
+ const last=Number(db.draftMeta && db.draftMeta.lastActivityAt)||Date.now();
  const remaining=last+AUTO_SAVE_DELAY-Date.now();
  if(remaining<=0){
   autoFinalizeTimer=setTimeout(()=>finalizeWorkout(true),0);
@@ -1237,7 +1237,7 @@ function updateDraftStatus(){
  const status=document.getElementById("draftStatus");
  if(!status) return;
  if(!draft.length){status.textContent="入力内容は自動保存されます";return;}
- const last=Number(db.draftMeta?.lastActivityAt)||Date.now();
+ const last=Number(db.draftMeta && db.draftMeta.lastActivityAt)||Date.now();
  const due=new Date(last+AUTO_SAVE_DELAY);
  status.textContent="下書きを自動保存済み · 2時間操作がない場合に履歴へ保存（"+due.toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+"頃）";
 }
@@ -1253,7 +1253,7 @@ function setDraftDate(value){
 
 function esc(value){
 
- return String(value ?? "")
+ return String(value==null ? "" : value)
   .replace(/&/g,"&amp;")
   .replace(/</g,"&lt;")
   .replace(/>/g,"&gt;")
@@ -1957,17 +1957,17 @@ function hasDrop(set){
 
 function toggleDropSet(exerciseId,setId){
  const ex=draft.find(item=>item.id===exerciseId);
- const set=ex?.sets.find(item=>item.id===setId);
+ const set=ex ? ex.sets.find(item=>item.id===setId) : null;
  if(!set) return;
  if(hasDrop(set)){
   set.dropActive=false;
  }else{
   const previous=getPreviousExercise(ex.name);
-  const previousSet=previous?.sets?.[ex.sets.indexOf(set)]||previous?.sets?.[previous.sets.length-1];
+  const previousSets=previous && Array.isArray(previous.sets) ? previous.sets : [];
+  const previousSet=previousSets[ex.sets.indexOf(set)]||previousSets[previousSets.length-1];
   const currentDropsBlank=!Array.isArray(set.drops)||!set.drops.length||set.drops.every(stage=>!stage.weight&&!stage.reps);
-  if(currentDropsBlank && previousSet?.drops?.length){
+  if(currentDropsBlank && previousSet && previousSet.drops && previousSet.drops.length){
    set.drops=copyDropStages(previousSet.drops);
-  if(!Array.isArray(set.drops) || !set.drops.length){
   }else if(!Array.isArray(set.drops) || !set.drops.length){
    set.drops=[createDrop(),createDrop()];
   }
@@ -2025,10 +2025,9 @@ function createDrop(){
 
 function copyDropStages(stages){
  return (stages||[]).map(stage=>({
-  ...stage,
   id:uid(),
-  weight:stage.weight??"",
-  reps:stage.reps??""
+  weight:stage.weight==null ? "" : stage.weight,
+  reps:stage.reps==null ? "" : stage.reps
  }));
 }
 
@@ -2473,13 +2472,13 @@ function addDropStage(
   set.drops=[];
  }
 
- set.drops.push(
-  createDrop()
  const previous=getPreviousExercise(ex.name);
- const previousSet=previous?.sets?.[ex.sets.indexOf(set)]||previous?.sets?.[previous.sets.length-1];
- const previousStage=previousSet?.drops?.[set.drops.length];
+ const previousSets=previous && Array.isArray(previous.sets) ? previous.sets : [];
+ const previousSet=previousSets[ex.sets.indexOf(set)]||previousSets[previousSets.length-1];
+ const previousDrops=previousSet && Array.isArray(previousSet.drops) ? previousSet.drops : [];
+ const previousStage=previousDrops[set.drops.length];
  set.drops.push(previousStage
-  ? {...previousStage,id:uid(),weight:previousStage.weight??"",reps:previousStage.reps??""}
+  ? {id:uid(),weight:previousStage.weight==null?"":previousStage.weight,reps:previousStage.reps==null?"":previousStage.reps}
   : createDrop()
  );
 
@@ -2771,9 +2770,9 @@ function copyPreviousToExercise(exerciseId){
  current.sets.forEach((set,index)=>{
   const source=previous.sets[index]||previous.sets[previous.sets.length-1];
   if(!source) return;
-  set.weight=source.weight??"";
-  set.reps=source.reps??"";
-  if(source.drops?.length && hasRecordedDrop(source.drops)){
+  set.weight=source.weight==null ? "" : source.weight;
+  set.reps=source.reps==null ? "" : source.reps;
+  if(source.drops && source.drops.length && hasRecordedDrop(source.drops)){
    set.drops=copyDropStages(source.drops);
    set.dropActive=true;
   }
@@ -2827,7 +2826,7 @@ function formatRestPause(set){
 function render(){
 
  const dateInput=document.getElementById("workoutDateInput");
- if(dateInput) dateInput.value=db.draftMeta?.workoutDate||selectedDraftDate||localDateString(new Date());
+ if(dateInput) dateInput.value=(db.draftMeta && db.draftMeta.workoutDate)||selectedDraftDate||localDateString(new Date());
  updateDraftStatus();
 
  const root=
@@ -3526,7 +3525,8 @@ function copyLastWorkout(){
 ===================================================== */
 
 function historyPart(){
- return document.getElementById("historyPartFilter")?.value||"all";
+ const filter=document.getElementById("historyPartFilter");
+ return (filter && filter.value)||"all";
 }
 
 function historyMatches(workout){
@@ -4074,7 +4074,7 @@ if(initialWorkoutDate) initialWorkoutDate.value=selectedDraftDate;
 if(draft.length) scheduleAutoFinalize();
 
 document.addEventListener("visibilitychange",()=>{
- if(!document.hidden && draft.length && Date.now()-(Number(db.draftMeta?.lastActivityAt)||Date.now())>=AUTO_SAVE_DELAY){
+ if(!document.hidden && draft.length && Date.now()-(Number(db.draftMeta && db.draftMeta.lastActivityAt)||Date.now())>=AUTO_SAVE_DELAY){
   finalizeWorkout(true);
  }
 });
