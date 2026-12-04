@@ -138,6 +138,15 @@ input:focus{
  border-color:#777;
 }
 
+select{
+ width:100%;
+ border:1px solid #303030;
+ background:#0e0e0e;
+ color:#fff;
+ border-radius:11px;
+ padding:11px;
+}
+
 h2{
  margin:0 0 10px;
  font-size:14px;
@@ -392,6 +401,16 @@ h2{
  border:0;
 }
 
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calendar-day,.calendar-weekday{padding:8px 2px;border-radius:9px;font-size:12px}
+.calendar-weekday{color:#777;font-size:10px}
+.calendar-day{background:#202020;color:#aaa;min-height:36px}
+.calendar-day.has-workout{color:#fff;border:1px solid #61d879}
+.calendar-day.selected{background:#fff;color:#000;font-weight:900}
+.history-filter{margin:10px 0}
+.history-date-input{width:auto;max-width:155px;padding:7px}
+
 .history-exercise{
  margin-top:9px;
  padding:9px;
@@ -555,6 +574,12 @@ h2{
 
  </div>
 
+ <div class="row between" style="margin-top:10px">
+  <label class="small" for="workoutDateInput">トレーニング日</label>
+  <input class="history-date-input" id="workoutDateInput" type="date" onchange="setDraftDate(this.value)">
+ </div>
+ <div id="draftStatus" class="small" style="margin-top:6px">入力内容は自動保存されます</div>
+
 </div>
 
 
@@ -680,6 +705,13 @@ h2{
 <div class="count-grid">
 
 <button
+ id="count2"
+ class="count-btn"
+ onclick="setNormalCount(2)">
+2セット
+</button>
+
+<button
  id="count3"
  class="count-btn active"
  onclick="setNormalCount(3)">
@@ -732,6 +764,15 @@ h2{
 <div class="card">
 
 <h2>トレーニング履歴</h2>
+
+<div class="row history-filter">
+ <select id="historyPartFilter" onchange="renderHistory()">
+  <option value="all">全部位</option>
+  <option>胸</option><option>肩</option><option>背中</option><option>脚</option><option>腕</option><option>腹</option><option>お尻</option>
+ </select>
+</div>
+<div id="historyCalendar"></div>
+<div id="historyDayTitle" class="section-title" style="margin-top:14px"></div>
 
 <div id="historyList"></div>
 
@@ -1059,6 +1100,7 @@ function createDatabase(){
  const db={
   history:[],
   draft:[],
+  draftMeta:{},
   customExercises:{},
   deletedExercises:{}
  };
@@ -1085,6 +1127,10 @@ function normalizeDatabase(db){
 
  if(!Array.isArray(db.draft)){
   db.draft=[];
+ }
+
+ if(!db.draftMeta || typeof db.draftMeta!=="object"){
+  db.draftMeta={};
  }
 
  if(!db.customExercises){
@@ -1129,15 +1175,79 @@ function uid(){
 }
 
 
-function save(){
+function save(touchDraft=true){
 
  db.draft=draft;
+
+ if(draft.length){
+  db.draftMeta=db.draftMeta||{};
+  if(!db.draftMeta.draftId) db.draftMeta.draftId=uid();
+  if(touchDraft) db.draftMeta.lastActivityAt=Date.now();
+  if(!db.draftMeta.workoutDate){
+   db.draftMeta.workoutDate=selectedDraftDate||localDateString(new Date());
+  }
+ }else{
+  db.draftMeta={workoutDate:selectedDraftDate||localDateString(new Date())};
+ }
 
  localStorage.setItem(
   STORAGE_KEY,
   JSON.stringify(db)
  );
 
+ scheduleAutoFinalize();
+
+}
+
+const AUTO_SAVE_DELAY=2*60*60*1000;
+let autoFinalizeTimer=null;
+let selectedDraftDate=null;
+let selectedHistoryDate=localDateString(new Date());
+let historyMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+
+function localDateString(date){
+ return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+}
+
+function dateInputToISO(value){
+ const parts=String(value||"").split("-").map(Number);
+ if(parts.length!==3 || parts.some(Number.isNaN)) return new Date().toISOString();
+ return new Date(parts[0],parts[1]-1,parts[2],12,0,0).toISOString();
+}
+
+function dateKey(value){
+ const d=new Date(value);
+ return Number.isNaN(d.getTime())?localDateString(new Date()):localDateString(d);
+}
+
+function scheduleAutoFinalize(){
+ clearTimeout(autoFinalizeTimer);
+ if(!draft.length) return;
+ const last=Number(db.draftMeta?.lastActivityAt)||Date.now();
+ const remaining=last+AUTO_SAVE_DELAY-Date.now();
+ if(remaining<=0){
+  autoFinalizeTimer=setTimeout(()=>finalizeWorkout(true),0);
+ }else{
+  autoFinalizeTimer=setTimeout(()=>finalizeWorkout(true),remaining);
+ }
+ updateDraftStatus();
+}
+
+function updateDraftStatus(){
+ const status=document.getElementById("draftStatus");
+ if(!status) return;
+ if(!draft.length){status.textContent="入力内容は自動保存されます";return;}
+ const last=Number(db.draftMeta?.lastActivityAt)||Date.now();
+ const due=new Date(last+AUTO_SAVE_DELAY);
+ status.textContent="下書きを自動保存済み · 2時間操作がない場合に履歴へ保存（"+due.toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+"頃）";
+}
+
+function setDraftDate(value){
+ if(!value) return;
+ selectedDraftDate=value;
+ db.draftMeta=db.draftMeta||{};
+ db.draftMeta.workoutDate=value;
+ save();
 }
 
 
@@ -1841,6 +1951,26 @@ function setNormalCount(count){
 
 }
 
+function hasDrop(set){
+ return set.dropActive===false ? false : Array.isArray(set.drops);
+}
+
+function toggleDropSet(exerciseId,setId){
+ const ex=draft.find(item=>item.id===exerciseId);
+ const set=ex?.sets.find(item=>item.id===setId);
+ if(!set) return;
+ if(hasDrop(set)){
+  set.dropActive=false;
+ }else{
+  if(!Array.isArray(set.drops) || !set.drops.length){
+   set.drops=[createDrop(),createDrop()];
+  }
+  set.dropActive=true;
+ }
+ save();
+ render();
+}
+
 
 /* =====================================================
    SET DATA
@@ -2027,10 +2157,10 @@ function addSelectedExercise(){
     };
 
 
-    for(
-     let i=0;
-     i<3;
-     i++
+     for(
+      let i=0;
+      i<normalCount;
+      i++
     ){
 
      ex.sets.push(
@@ -2585,9 +2715,8 @@ function getPreviousExercise(
  name
 ){
 
- for(
-  const workout of db.history
- ){
+   const workouts=[...db.history].sort((a,b)=>new Date(b.date)-new Date(a.date));
+   for(const workout of workouts){
 
   for(
    const ex of
@@ -2604,6 +2733,24 @@ function getPreviousExercise(
 
  return null;
 
+}
+
+function copyPreviousToExercise(exerciseId){
+ const current=draft.find(ex=>ex.id===exerciseId);
+ if(!current) return;
+ const previous=getPreviousExercise(current.name);
+ if(!previous || !Array.isArray(previous.sets)){
+  alert("この種目の前回記録がありません");
+  return;
+ }
+ current.sets.forEach((set,index)=>{
+  const source=previous.sets[index]||previous.sets[previous.sets.length-1];
+  if(!source) return;
+  set.weight=source.weight??"";
+  set.reps=source.reps??"";
+ });
+ save();
+ render();
 }
 
 
@@ -2649,6 +2796,10 @@ function formatRestPause(set){
 ===================================================== */
 
 function render(){
+
+ const dateInput=document.getElementById("workoutDateInput");
+ if(dateInput) dateInput.value=db.draftMeta?.workoutDate||selectedDraftDate||localDateString(new Date());
+ updateDraftStatus();
 
  const root=
   document.getElementById(
@@ -2765,9 +2916,7 @@ function render(){
        (set.reps||"-")+
        "回";
 
-      if(
-       ex.type==="drop"
-      ){
+      if(hasDrop(set)){
 
        const drops=
         (set.drops||[])
@@ -2810,6 +2959,8 @@ function render(){
 
    }
 
+   html+=`<button class="btn dark full" style="margin-top:8px" onclick="copyPreviousToExercise('${ex.id}')">前回の重量・回数をコピー</button>`;
+
 
    ex.sets.forEach(
     (set,i)=>{
@@ -2828,6 +2979,11 @@ function render(){
      html+=`
 
       <div class="set">
+
+       <div class="row between" style="margin-bottom:7px">
+        <span class="small">SET ${i+1}</span>
+        <button class="toggle ${hasDrop(set)?"active":""}" onclick="toggleDropSet('${ex.id}','${set.id}')">${hasDrop(set)?"ドロップを解除":"ドロップに切替"}</button>
+       </div>
 
        <div class="setgrid">
 
@@ -2877,7 +3033,7 @@ function render(){
      `;
 
 
-     if(ex.type==="drop"){
+     if(hasDrop(set)){
 
       html+=`
 
@@ -3192,23 +3348,32 @@ function render(){
 
 function finishWorkout(){
 
+ finalizeWorkout(false);
+
+}
+
+function finalizeWorkout(automatic){
+
  if(!draft.length){
-
-  alert(
-   "種目を追加してください"
-  );
-
+  if(!automatic) alert("種目を追加してください");
   return;
-
  }
 
+ const meta=db.draftMeta||{};
+ const draftId=meta.draftId||uid();
+ if(db.history.some(workout=>workout.sourceDraftId===draftId)){
+  draft=[];
+  save();
+  render();
+  renderHistory();
+  return;
+ }
 
  db.history.unshift({
 
   id:uid(),
-
-  date:
-   new Date().toISOString(),
+  sourceDraftId:draftId,
+  date:dateInputToISO(meta.workoutDate||localDateString(new Date())),
 
   exercises:
    JSON.parse(
@@ -3219,6 +3384,7 @@ function finishWorkout(){
 
 
  draft=[];
+ selectedDraftDate=localDateString(new Date());
 
  save();
 
@@ -3226,9 +3392,8 @@ function finishWorkout(){
 
  renderHistory();
 
- alert(
-  "トレーニングを保存しました"
- );
+ if(!automatic) alert("トレーニングを保存しました");
+ else alert("2時間操作がなかったため、ワークアウトを履歴に自動保存しました");
 
 }
 
@@ -3331,159 +3496,87 @@ function copyLastWorkout(){
    HISTORY
 ===================================================== */
 
+function historyPart(){
+ return document.getElementById("historyPartFilter")?.value||"all";
+}
+
+function historyMatches(workout){
+ const part=historyPart();
+ return part==="all" || (workout.exercises||[]).some(ex=>ex.part===part);
+}
+
+function updateHistoryDate(workoutId,value){
+ const workout=db.history.find(item=>item.id===workoutId);
+ if(!workout || !value) return;
+ workout.date=dateInputToISO(value);
+ selectedHistoryDate=value;
+ historyMonth=new Date(Number(value.slice(0,4)),Number(value.slice(5,7))-1,1);
+ save(false);
+ renderHistory();
+}
+
+function shiftHistoryMonth(delta){
+ historyMonth=new Date(historyMonth.getFullYear(),historyMonth.getMonth()+delta,1);
+ renderHistory();
+}
+
+function selectHistoryDate(value){
+ selectedHistoryDate=value;
+ renderHistory();
+}
+
 function renderHistory(){
+ const calendar=document.getElementById("historyCalendar");
+ const root=document.getElementById("historyList");
+ const title=document.getElementById("historyDayTitle");
+ if(!calendar || !root) return;
 
- const root=
-  document.getElementById(
-   "historyList"
-  );
-
-
- if(!db.history.length){
-
-  root.innerHTML=
-   `<div class="empty">
-    まだ記録がありません
-   </div>`;
-
-  renderPR();
-
-  return;
-
+ const matching=db.history.filter(historyMatches);
+ const workoutDays=new Set(matching.map(workout=>dateKey(workout.date)));
+ const year=historyMonth.getFullYear();
+ const month=historyMonth.getMonth();
+ const firstDay=new Date(year,month,1).getDay();
+ const daysInMonth=new Date(year,month+1,0).getDate();
+ let cal='<div class="calendar-head"><button class="btn dark" onclick="shiftHistoryMonth(-1)">‹</button><strong>'+year+'年 '+(month+1)+'月</strong><button class="btn dark" onclick="shiftHistoryMonth(1)">›</button></div><div class="calendar-grid">';
+ ["日","月","火","水","木","金","土"].forEach(day=>cal+='<div class="calendar-weekday">'+day+'</div>');
+ for(let i=0;i<firstDay;i++) cal+='<div></div>';
+ for(let day=1;day<=daysInMonth;day++){
+  const key=localDateString(new Date(year,month,day));
+  const cls="calendar-day"+(workoutDays.has(key)?" has-workout":"")+(selectedHistoryDate===key?" selected":"");
+  cal+='<button class="'+cls+'" onclick="selectHistoryDate(\''+key+'\')">'+day+'</button>';
  }
+ cal+='</div>';
+ calendar.innerHTML=cal;
 
+ const selectedWorkouts=matching.filter(workout=>dateKey(workout.date)===selectedHistoryDate)
+  .sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const selectedDate=new Date(selectedHistoryDate+"T12:00:00");
+ title.textContent=Number.isNaN(selectedDate.getTime())?"選択した日の記録":selectedDate.toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric",weekday:"short"});
 
- root.innerHTML=
-  db.history
-   .map(
-    workout=>{
-
-     const date=
-      new Date(
-       workout.date
-      ).toLocaleDateString(
-       "ja-JP",
-       {
-        year:"numeric",
-        month:"short",
-        day:"numeric"
-       }
-      );
-
-
-     let html=
-      `<div class="history-item">
-
-       <b>${date}</b>
-      `;
-
-
-     workout.exercises
-      .forEach(
-       ex=>{
-
-        html+=`
-
-         <div class="history-exercise">
-
-          <strong>
-           ${esc(ex.name)}
-          </strong>
-
-          <div class="small">
-           ${esc(ex.part||"")}
-           /
-           ${getTypeName(ex.type)}
-          </div>
-        `;
-
-
-        ex.sets
-         .forEach(
-          (set,i)=>{
-
-           html+=`
-
-            <div class="history-set">
-
-             SET${i+1}：
-             ${set.weight||"-"}
-             kg ×
-             ${set.reps||"-"}
-             回
-
-           `;
-
-
-           if(
-            ex.type==="drop"
-           ){
-
-            const drops=
-             (set.drops||[])
-              .map(
-               d=>
-                `${d.weight||"-"}kg × ${d.reps||"-"}回`
-              )
-              .join(" → ");
-
-
-            if(drops){
-
-             html+=
-              " → "+drops;
-
-            }
-
-           }
-
-
-           const rest=
-            formatRestPause(
-             set
-            );
-
-
-           if(rest){
-
-            html+=
-             " "+rest;
-
-           }
-
-
-           html+=`
-            </div>
-           `;
-
-          }
-         );
-
-
-        html+=`
-
-         </div>
-
-        `;
-
-       }
-      );
-
-
-     html+=`
-      </div>
-     `;
-
-
-     return html;
-
-    }
-   )
-   .join("");
-
-
+ if(!selectedWorkouts.length){
+  root.innerHTML='<div class="empty">'+(matching.length?"この日の記録はありません":"条件に合う履歴はありません")+'</div>';
+ }else{
+  root.innerHTML=selectedWorkouts.map(workout=>{
+   let html='<div class="history-item"><div class="row between"><b>ワークアウト</b><input class="history-date-input" type="date" aria-label="トレーニング日を修正" value="'+dateKey(workout.date)+'" onchange="updateHistoryDate(\''+workout.id+'\',this.value)"></div>';
+   (workout.exercises||[]).forEach(ex=>{
+    html+='<div class="history-exercise"><strong>'+esc(ex.name)+'</strong><div class="small">'+esc(ex.part||"")+' / '+getTypeName(ex.type)+'</div>';
+    (ex.sets||[]).forEach((set,i)=>{
+     html+='<div class="history-set">SET'+(i+1)+'：'+esc(set.weight||"-")+'kg × '+esc(set.reps||"-")+'回';
+     if(hasDrop(set)){
+      const drops=(set.drops||[]).map(d=>esc(d.weight||"-")+'kg × '+esc(d.reps||"-")+'回').join(" → ");
+      if(drops) html+=" → "+drops;
+     }
+     const rest=formatRestPause(set);
+     if(rest) html+=" "+esc(rest);
+     html+='</div>';
+    });
+    html+='</div>';
+   });
+   html+='</div>';
+   return html;
+  }).join("");
+ }
  renderPR();
-
 }
 
 
@@ -3531,7 +3624,7 @@ function renderPR(){
          }
 
 
-         (set.drops||[])
+         (hasDrop(set)?(set.drops||[]):[])
           .forEach(
            drop=>{
 
@@ -3941,6 +4034,21 @@ setNormalCount(3);
 render();
 
 renderHistory();
+
+if(draft.length && !Number(db.draftMeta.lastActivityAt)){
+ db.draftMeta.lastActivityAt=Date.now();
+ save(false);
+}
+selectedDraftDate=db.draftMeta.workoutDate||localDateString(new Date());
+const initialWorkoutDate=document.getElementById("workoutDateInput");
+if(initialWorkoutDate) initialWorkoutDate.value=selectedDraftDate;
+if(draft.length) scheduleAutoFinalize();
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden && draft.length && Date.now()-(Number(db.draftMeta?.lastActivityAt)||Date.now())>=AUTO_SAVE_DELAY){
+  finalizeWorkout(true);
+ }
+});
 
 </script>
 
