@@ -1962,7 +1962,13 @@ function toggleDropSet(exerciseId,setId){
  if(hasDrop(set)){
   set.dropActive=false;
  }else{
+  const previous=getPreviousExercise(ex.name);
+  const previousSet=previous?.sets?.[ex.sets.indexOf(set)]||previous?.sets?.[previous.sets.length-1];
+  const currentDropsBlank=!Array.isArray(set.drops)||!set.drops.length||set.drops.every(stage=>!stage.weight&&!stage.reps);
+  if(currentDropsBlank && previousSet?.drops?.length){
+   set.drops=copyDropStages(previousSet.drops);
   if(!Array.isArray(set.drops) || !set.drops.length){
+  }else if(!Array.isArray(set.drops) || !set.drops.length){
    set.drops=[createDrop(),createDrop()];
   }
   set.dropActive=true;
@@ -2015,6 +2021,15 @@ function createDrop(){
 
  };
 
+}
+
+function copyDropStages(stages){
+ return (stages||[]).map(stage=>({
+  ...stage,
+  id:uid(),
+  weight:stage.weight??"",
+  reps:stage.reps??""
+ }));
 }
 
 
@@ -2456,6 +2471,12 @@ function addDropStage(
 
  set.drops.push(
   createDrop()
+ const previous=getPreviousExercise(ex.name);
+ const previousSet=previous?.sets?.[ex.sets.indexOf(set)]||previous?.sets?.[previous.sets.length-1];
+ const previousStage=previousSet?.drops?.[set.drops.length];
+ set.drops.push(previousStage
+  ? {...previousStage,id:uid(),weight:previousStage.weight??"",reps:previousStage.reps??""}
+  : createDrop()
  );
 
  save();
@@ -2748,6 +2769,9 @@ function copyPreviousToExercise(exerciseId){
   if(!source) return;
   set.weight=source.weight??"";
   set.reps=source.reps??"";
+  if(hasDrop(set) && source.drops?.length){
+   set.drops=copyDropStages(source.drops);
+  }
  });
  save();
  render();
