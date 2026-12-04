@@ -2032,6 +2032,10 @@ function copyDropStages(stages){
  }));
 }
 
+function hasRecordedDrop(stages){
+ return (stages||[]).some(stage=>stage.weight!=="" || stage.reps!=="");
+}
+
 
 /* =====================================================
    ADD EXERCISE
@@ -2769,8 +2773,9 @@ function copyPreviousToExercise(exerciseId){
   if(!source) return;
   set.weight=source.weight??"";
   set.reps=source.reps??"";
-  if(hasDrop(set) && source.drops?.length){
+  if(source.drops?.length && hasRecordedDrop(source.drops)){
    set.drops=copyDropStages(source.drops);
+   set.dropActive=true;
   }
  });
  save();
